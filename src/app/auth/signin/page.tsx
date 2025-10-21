@@ -1,16 +1,14 @@
+import type { Route } from "next"
 import Link from "next/link"
+import { redirect } from "next/navigation"
 
 import { CredentialSignInForm } from "@/components/auth/credential-signin-form"
 import { SocialLoginButtons } from "@/components/auth/social-login-buttons"
 
-type Props = {
-  searchParams: Promise<{
-    callbackUrl?: string
-  }>
-}
+import { getSession } from "@/lib/get-session"
 
-export default async function SignInPage({ searchParams }: Props) {
-  const { callbackUrl } = await searchParams
+export default async function SignInPage(props: PageProps<"/auth/signin">) {
+  const { callbackUrl } = await props.searchParams
 
   const showCredentials =
     process.env.NEXT_PUBLIC_AUTH_CREDENTIALS_ENABLED === "true"
@@ -18,6 +16,12 @@ export default async function SignInPage({ searchParams }: Props) {
     process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "true" ||
     process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true" ||
     process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true"
+
+  const session = await getSession()
+
+  if (session) {
+    redirect("/portal")
+  }
 
   return (
     <div className="flex flex-col space-y-4">
@@ -28,7 +32,9 @@ export default async function SignInPage({ searchParams }: Props) {
         </p>
       </div>
 
-      {showCredentials && <CredentialSignInForm callbackUrl={callbackUrl} />}
+      {showCredentials && (
+        <CredentialSignInForm callbackUrl={callbackUrl as Route} />
+      )}
 
       {showCredentials && showSocialOrEmail && (
         <div className="relative">
@@ -43,7 +49,9 @@ export default async function SignInPage({ searchParams }: Props) {
         </div>
       )}
 
-      {showSocialOrEmail && <SocialLoginButtons />}
+      {showSocialOrEmail && (
+        <SocialLoginButtons searchParams={{ from: callbackUrl as Route }} />
+      )}
 
       {showCredentials && (
         <p className="text-muted-foreground px-8 text-center text-sm">
