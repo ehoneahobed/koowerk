@@ -21,7 +21,6 @@ export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
     const user = await prisma.user.findUnique({
       where: {
         id: session.user.id,
-        archivedAt: null,
       },
     })
 
