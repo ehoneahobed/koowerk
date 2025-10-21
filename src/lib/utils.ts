@@ -1,7 +1,10 @@
+import type { Route } from "next"
 import bcrypt from "bcryptjs"
 import { clsx, type ClassValue } from "clsx"
 import jwt, { JsonWebTokenError, JwtPayload, SignOptions } from "jsonwebtoken"
 import { twMerge } from "tailwind-merge"
+
+import { getSafeRedirectUrl } from "@/lib/redirect"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -108,4 +111,23 @@ export function verifyToken(token: string): TokenVerificationResult {
       return { valid: false, expired: false }
     }
   }
+}
+
+/**
+ * The function `redirectAfterLogin` generates a redirect URL with the provided pathname encoded as a
+ * query parameter.
+ * @param {Route} callbackUrl - The `callbackUrl` parameter in the `redirectAfterLogin` function is a Route,
+ * which typically represents the current path or location in a web application. It is used to
+ * construct a redirect URL for the login page with a query parameter indicating the original path the
+ * user was trying to access before being redirected to
+ * @returns The function `redirectAfterLogin` is returning a string that represents a URL for
+ * redirecting the user to the login page with the original pathname encoded as a query parameter.
+ */
+export function redirectAfterLogin({
+  callbackUrl,
+}: {
+  callbackUrl: Route
+}): Route {
+  const safeCallbackUrl = getSafeRedirectUrl(callbackUrl)
+  return `/auth/signin?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
 }
