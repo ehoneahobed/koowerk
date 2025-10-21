@@ -17,19 +17,29 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { PasswordInput } from "@/components/ui/password-input"
+import { Loader } from "@/components/loader"
 
-import { resetPasswordSchema } from "@/lib/validations/auth.schema"
-import type { ResetPasswordFormData } from "@/lib/validations/auth.schema"
+import { resetPassword } from "@/lib/auth-client"
+import {
+  resetPasswordSchema,
+  type ResetPasswordFormData,
+} from "@/lib/validations/auth.schema"
 
-export function ResetPasswordForm({ token }: { token?: string | null }) {
+type ResetPasswordFormProps = {
+  searchParams: {
+    token?: string
+  }
+}
+
+export function ResetPasswordForm(props: ResetPasswordFormProps) {
+  const { token } = props.searchParams
   const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
+  const [isMutating, setIsMutating] = useState(false)
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      password: "",
+      newPassword: "",
       confirmPassword: "",
     },
   })
@@ -39,106 +49,65 @@ export function ResetPasswordForm({ token }: { token?: string | null }) {
       toast.error("Invalid token")
       return
     }
-
-    setIsSubmitting(true)
-
-    try {
-      const response = await fetch(`/api/auth/reset-password?token=${token}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
+    await resetPassword(
+      { newPassword: data.newPassword, token },
+      {
+        onRequest: () => {
+          setIsMutating(true)
         },
-        body: JSON.stringify(data),
-      })
-
-      const result = await response.json()
-
-      if (response.ok) {
-        setIsSuccess(true)
-        toast.success("Password reset successfully!")
-        setTimeout(() => {
+        onResponse: () => {
+          setIsMutating(false)
+        },
+        onSuccess: () => {
+          toast.success("Password reset successfully!")
           router.push("/auth/signin")
-        }, 2000)
-      } else {
-        toast.error(result.error || "Failed to reset password")
+        },
+        onError: ({ error }) => {
+          console.log({ error })
+          if ([400, 500].includes(error.status)) {
+            toast.error("Something went wrong. Please try again.")
+            return
+          }
+
+          toast.error(error.message)
+        },
       }
-    } catch (_error) {
-      toast.error("An unexpected error occurred")
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  if (!token) {
-    return (
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">Invalid Token</h1>
-        <p className="text-muted-foreground text-sm">
-          The password reset token is missing or invalid. Please request a new
-          one.
-        </p>
-      </div>
-    )
-  }
-
-  if (isSuccess) {
-    return (
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold text-green-500">Success!</h1>
-        <p className="text-muted-foreground text-sm">
-          Your password has been reset successfully.
-        </p>
-        <p className="text-muted-foreground mt-4 text-sm">
-          You will be redirected to the sign-in page shortly.
-        </p>
-        <Button asChild className="mt-4">
-          <Link href="/auth/signin">Go to Sign In</Link>
-        </Button>
-      </div>
     )
   }
 
   return (
-    <>
-      <div className="text-center">
-        <h1 className="text-2xl font-semibold">Reset Password</h1>
-        <p className="text-muted-foreground text-sm">
-          Enter your new password below.
-        </p>
-      </div>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>New Password</FormLabel>
-                <FormControl>
-                  <PasswordInput {...field} disabled={isSubmitting} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="confirmPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Confirm Password</FormLabel>
-                <FormControl>
-                  <PasswordInput {...field} disabled={isSubmitting} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Resetting..." : "Reset Password"}
-          </Button>
-        </form>
-      </Form>
-    </>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <FormField
+          control={form.control}
+          name="newPassword"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>New Password</FormLabel>
+              <FormControl>
+                <PasswordInput {...field} disabled={isMutating} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="confirmPassword"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Confirm Password</FormLabel>
+              <FormControl>
+                <PasswordInput {...field} disabled={isMutating} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" className="w-full" disabled={isMutating}>
+          {isMutating ? <Loader /> : "Reset Password"}
+        </Button>
+      </form>
+    </Form>
   )
 }
