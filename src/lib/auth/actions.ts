@@ -1,11 +1,10 @@
 "use client"
 
 import type { User } from "@/generated/prisma"
-import type { ProviderId } from "next-auth/providers"
-import { signIn } from "next-auth/react"
 import { toast } from "sonner"
 
-import { auth } from "@/lib/auth/auth"
+import { signIn } from "@/lib/auth-client"
+import { getSession } from "@/lib/get-session"
 import { prisma } from "@/lib/prisma"
 
 /**
@@ -14,7 +13,7 @@ import { prisma } from "@/lib/prisma"
  */
 export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
   try {
-    const session = await auth()
+    const session = await getSession()
     if (!session?.user) {
       return null
     }
@@ -40,26 +39,34 @@ export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
   }
 }
 
-export async function signInWithProvider(
-  provider: ProviderId,
-  email?: string,
-  redirectTo: string = "/portal"
-) {
-  try {
-    if (provider === "resend" && !email) {
-      toast.error("Email is required for magic link sign in")
-      return
-    }
+type Props = {
+  provider: "google" | "github" | "magic-link"
+  email?: string
+  name?: string
+  from?: string
+}
 
-    await signIn(provider, {
+export async function signInWithProvider({
+  provider,
+  email,
+  from = "/portal",
+  name,
+}: Props) {
+  if (provider === "magic-link") {
+    if (!email) {
+      throw new Error("Email is required for magic link sign in")
+    }
+    await signIn.magicLink({
       email,
-      redirect: true,
-      redirectTo,
+      name,
+      callbackURL: from,
     })
 
-    toast.success("Welcome to the platform!")
-  } catch (error) {
-    console.error("Failed to sign in with provider", error)
-    toast.error("An unexpected error occurred. Please try again.")
+    return
   }
+
+  await signIn.social({
+    provider,
+    callbackURL: from,
+  })
 }
