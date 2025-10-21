@@ -35,7 +35,7 @@ export const forgotPasswordSchema = signInSchema.pick({ email: true })
 
 export const resetPasswordSchema = z
   .object({
-    password: z
+    newPassword: z
       .string()
       .min(8, { message: "Password must be at least 8 characters long" })
       .regex(/[a-z]/, {
@@ -52,7 +52,7 @@ export const resetPasswordSchema = z
       }),
     confirmPassword: z.string(),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords do not match",
     path: ["confirmPassword"],
   })
