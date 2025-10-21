@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server"
+import { NextResponse, type NextRequest } from "next/server"
 
-import { auth } from "@/lib/auth/auth"
+import { getSession } from "@/lib/get-session"
 import { getSafeRedirectUrl } from "@/lib/redirect"
 
 const ROUTE_CONFIG = {
@@ -38,9 +38,10 @@ function buildRedirectUrl(base: string, redirectPath: string, nextUrl: URL) {
   return new URL(base + redirectParam, nextUrl)
 }
 
-export default auth((req) => {
+export default async function middleware(req: NextRequest) {
+  const session = await getSession()
   const { nextUrl } = req
-  const isLoggedIn = !!req.auth
+  const isLoggedIn = !!session
   const isApiAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.api)
   const isProtectedRoute = isRouteMatch(
     nextUrl.pathname,
@@ -77,9 +78,10 @@ export default auth((req) => {
   }
 
   return NextResponse.next()
-})
+}
 
 export const config = {
+  runtime: "nodejs",
   matcher: [
     // "/api/:path*", "/((?!$).*)"
     // Skip Next.js internals and all static files, unless found in search params
