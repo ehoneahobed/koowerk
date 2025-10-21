@@ -1,6 +1,19 @@
+import type { Route } from "next"
+import { redirect } from "next/navigation"
+
 import { CredentialSignUpForm } from "@/components/auth/credential-signup-form"
 
-export default function SignUpPage() {
+import { getSession } from "@/lib/get-session"
+
+export default async function SignUpPage(props: PageProps<"/auth/signup">) {
+  const { callbackUrl } = await props.searchParams
+
+  const session = await getSession()
+
+  if (session) {
+    redirect("/portal")
+  }
+
   return (
     <div className="flex flex-col space-y-4">
       <div className="text-center">
@@ -11,7 +24,9 @@ export default function SignUpPage() {
           Enter your details below to create your account
         </p>
       </div>
-      <CredentialSignUpForm />
+      <CredentialSignUpForm
+        searchParams={{ callbackURL: callbackUrl as Route }}
+      />
     </div>
   )
 }

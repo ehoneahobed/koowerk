@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { signIn } from "next-auth/react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -19,17 +20,18 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
+import { Loader } from "@/components/loader"
 
-import { signInSchema } from "@/lib/validations/auth.schema"
-import type { SignInFormData } from "@/lib/validations/auth.schema"
+import { getLastUsedLoginMethod, signIn } from "@/lib/auth-client"
+import {
+  signInSchema,
+  type SignInFormData,
+} from "@/lib/validations/auth.schema"
 
-export function CredentialSignInForm({
-  callbackUrl,
-}: {
-  callbackUrl?: string | null
-}) {
+export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
+  const lastLoginMethod = getLastUsedLoginMethod()
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -40,26 +42,29 @@ export function CredentialSignInForm({
   })
 
   async function onSubmit(data: SignInFormData) {
-    setIsSubmitting(true)
-
-    try {
-      const result = await signIn("credentials", {
+    await signIn.email(
+      {
         email: data.email,
         password: data.password,
-        redirect: false,
-      })
-
-      if (result?.error) {
-        toast.error("Invalid email or password")
-      } else {
-        toast.success("Successfully signed in!")
-        router.push(callbackUrl || "/portal")
+        callbackURL: callbackUrl || "/portal",
+      },
+      {
+        onRequest: () => {
+          setIsSubmitting(true)
+        },
+        onResponse: () => {
+          setIsSubmitting(false)
+        },
+        onSuccess: () => {
+          toast.success("Successfully signed in!")
+          router.push(callbackUrl || "/portal")
+        },
+        onError: ({ error }) => {
+          console.error("Failed to sign in", error)
+          toast.error("Invalid email or password")
+        },
       }
-    } catch (_error) {
-      toast.error("An unexpected error occurred")
-    } finally {
-      setIsSubmitting(false)
-    }
+    )
   }
 
   return (
@@ -106,8 +111,17 @@ export function CredentialSignInForm({
           )}
         />
 
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Signing In..." : "Sign In"}
+        <Button
+          type="submit"
+          className="relative w-full"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? <Loader /> : "Sign In"}
+          {lastLoginMethod === "email" && (
+            <Badge className="absolute -top-3 -right-3 z-10" variant="outline">
+              Last used
+            </Badge>
+          )}
         </Button>
       </form>
     </Form>
