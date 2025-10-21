@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { signIn } from "next-auth/react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
@@ -20,11 +20,23 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
+import { Loader } from "@/components/loader"
 
-import { signUpSchema } from "@/lib/validations/auth.schema"
-import type { SignUpFormData } from "@/lib/validations/auth.schema"
+import { signUp } from "@/lib/auth-client"
+import {
+  signUpSchema,
+  type SignUpFormData,
+} from "@/lib/validations/auth.schema"
 
-export function CredentialSignUpForm() {
+type CredentialSignUpFormProps = {
+  searchParams?: {
+    callbackURL?: Route
+  }
+}
+
+export function CredentialSignUpForm({
+  searchParams,
+}: CredentialSignUpFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const router = useRouter()
 
@@ -40,45 +52,30 @@ export function CredentialSignUpForm() {
   })
 
   async function onSubmit(data: SignUpFormData) {
-    setIsSubmitting(true)
-
-    try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-          password: data.password,
-          confirmPassword: data.confirmPassword,
-        }),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to create account")
-      }
-
-      const { ok, error } = await signIn("credentials", {
+    await signUp.email(
+      {
+        name: data.name,
         email: data.email,
         password: data.password,
-        redirect: false,
-      })
-      if (ok) {
-        toast.success("Welcome to the platform!")
-        router.push("/portal")
-      } else {
-        toast.error(error || "Failed to sign in")
+        callbackURL: searchParams?.callbackURL || "/portal",
+      },
+      {
+        onRequest: () => {
+          setIsSubmitting(true)
+        },
+        onResponse: () => {
+          setIsSubmitting(false)
+        },
+        onSuccess: () => {
+          toast.success("Successfully signed up!")
+          router.push(searchParams?.callbackURL || "/portal")
+        },
+        onError: ({ error }) => {
+          console.error("Failed to sign up", error)
+          toast.error("Failed to sign up")
+        },
       }
-    } catch (error) {
-      console.error(error)
-      toast.error("An unexpected error occurred. Please try again.")
-    } finally {
-      setIsSubmitting(false)
-    }
+    )
   }
 
   return (
@@ -181,7 +178,7 @@ export function CredentialSignUpForm() {
         />
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Signing Up..." : "Sign Up"}
+          {isSubmitting ? <Loader /> : "Sign Up"}
         </Button>
 
         <p className="text-muted-foreground text-center text-sm">
