@@ -18,8 +18,8 @@ export const changePasswordSchema = z
   })
 
 export const deleteAccountSchema = z.object({
-  confirmation: z.literal("DELETE", {
-    errorMap: () => ({ message: "Please type DELETE to confirm" }),
+  confirmation: z.literal(["DELETE"], {
+    message: "Please type DELETE to confirm",
   }),
 })
 

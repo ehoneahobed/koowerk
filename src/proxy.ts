@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { getSession } from "@/actions/get-session"
 
-import { getSession } from "@/lib/get-session"
 import { getSafeRedirectUrl } from "@/lib/redirect"
 
 const ROUTE_CONFIG = {
@@ -81,7 +81,6 @@ export default async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  runtime: "nodejs",
   matcher: [
     // "/api/:path*", "/((?!$).*)"
     // Skip Next.js internals and all static files, unless found in search params

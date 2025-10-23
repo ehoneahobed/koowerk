@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
+import { getSession } from "@/actions/get-session"
 
-import { getSession } from "@/lib/get-session"
 import { redirectAfterLogin } from "@/lib/utils"
 
 export default async function PortalPage() {

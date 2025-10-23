@@ -1,9 +1,8 @@
 import type { Route } from "next"
 import { redirect } from "next/navigation"
+import { getSession } from "@/actions/get-session"
 
 import { CredentialSignUpForm } from "@/components/auth/credential-signup-form"
-
-import { getSession } from "@/lib/get-session"
 
 export default async function SignUpPage(props: PageProps<"/auth/signup">) {
   const { callbackUrl } = await props.searchParams

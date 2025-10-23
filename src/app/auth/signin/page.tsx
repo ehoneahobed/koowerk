@@ -1,11 +1,10 @@
 import type { Route } from "next"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { getSession } from "@/actions/get-session"
 
 import { CredentialSignInForm } from "@/components/auth/credential-signin-form"
 import { SocialLoginButtons } from "@/components/auth/social-login-buttons"
-
-import { getSession } from "@/lib/get-session"
 
 export default async function SignInPage(props: PageProps<"/auth/signin">) {
   const { callbackUrl } = await props.searchParams
