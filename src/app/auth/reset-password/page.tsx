@@ -1,21 +1,14 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
+import { getSession } from "@/actions/get-session"
 
 import { Logo } from "@/components/logo"
-
-import { getSession } from "@/lib/get-session"
 
 import { ResetPasswordForm } from "./reset-password-form"
 
 export const metadata: Metadata = {
   title: "Reset Password",
   description: "Reset your password",
-}
-
-type Props = {
-  searchParams: Promise<{
-    token?: string
-  }>
 }
 
 export default async function ResetPasswordPage(
