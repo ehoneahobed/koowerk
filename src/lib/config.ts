@@ -1,14 +1,14 @@
 type SiteConfig = {
-  name: string
-  description: string
-  url: string
-  authors: { name: string; url: string }[]
-  og: string
+  name: string;
+  description: string;
+  url: string;
+  authors: { name: string; url: string }[];
+  og: string;
   themeColors: {
-    light: string
-    dark: string
-  }
-}
+    light: string;
+    dark: string;
+  };
+};
 
 export const siteConfig: SiteConfig = {
   name: "QuickCalendar",
@@ -23,4 +23,4 @@ export const siteConfig: SiteConfig = {
     light: "#ffffff",
     dark: "#000000",
   },
-}
+};

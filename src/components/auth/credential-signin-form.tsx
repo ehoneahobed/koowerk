@@ -1,15 +1,15 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import type { Route } from "next"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { toast } from "sonner"
-
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { Route } from "next";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Loader } from "@/components/loader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -17,21 +17,20 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { PasswordInput } from "@/components/ui/password-input"
-import { Loader } from "@/components/loader"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
-import { getLastUsedLoginMethod, signIn } from "@/lib/auth-client"
+import { getLastUsedLoginMethod, signIn } from "@/lib/auth-client";
 import {
-  signInSchema,
   type SignInFormData,
-} from "@/lib/validations/auth.schema"
+  signInSchema,
+} from "@/lib/validations/auth.schema";
 
 export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const router = useRouter()
-  const lastLoginMethod = getLastUsedLoginMethod()
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+  const lastLoginMethod = getLastUsedLoginMethod();
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -39,7 +38,7 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
       email: "",
       password: "",
     },
-  })
+  });
 
   async function onSubmit(data: SignInFormData) {
     await signIn.email(
@@ -50,26 +49,26 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
       },
       {
         onRequest: () => {
-          setIsSubmitting(true)
+          setIsSubmitting(true);
         },
         onResponse: () => {
-          setIsSubmitting(false)
+          setIsSubmitting(false);
         },
         onSuccess: () => {
-          toast.success("Successfully signed in!")
-          router.push(callbackUrl || "/portal")
+          toast.success("Successfully signed in!");
+          router.push(callbackUrl || "/portal");
         },
         onError: ({ error }) => {
-          console.error("Failed to sign in", error)
-          toast.error("Invalid email or password")
+          console.error("Failed to sign in", error);
+          toast.error("Invalid email or password");
         },
       }
-    )
+    );
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
           name="email"
@@ -79,9 +78,9 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
               <FormControl>
                 <Input
                   {...field}
-                  type="email"
-                  placeholder="name@example.com"
                   disabled={isSubmitting}
+                  placeholder="name@example.com"
+                  type="email"
                 />
               </FormControl>
               <FormMessage />
@@ -97,8 +96,8 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
               <div className="flex items-center">
                 <FormLabel>Password</FormLabel>
                 <Link
+                  className="ml-auto text-red-500 text-xs hover:underline"
                   href="/auth/forgot-password"
-                  className="ml-auto text-xs text-red-500 hover:underline"
                 >
                   Forgot your password?
                 </Link>
@@ -112,18 +111,18 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
         />
 
         <Button
-          type="submit"
           className="relative w-full"
           disabled={isSubmitting}
+          type="submit"
         >
           {isSubmitting ? <Loader /> : "Sign In"}
           {lastLoginMethod === "email" && (
-            <Badge className="absolute -top-3 -right-3 z-10" variant="outline">
+            <Badge className="-top-3 -right-3 absolute z-10" variant="outline">
               Last used
             </Badge>
           )}
         </Button>
       </form>
     </Form>
-  )
+  );
 }

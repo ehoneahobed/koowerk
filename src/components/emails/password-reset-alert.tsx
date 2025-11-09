@@ -1,4 +1,3 @@
-import * as React from "react"
 import {
   Body,
   Button,
@@ -12,16 +11,16 @@ import {
   Section,
   Tailwind,
   Text,
-} from "@react-email/components"
+} from "@react-email/components";
 
 export function PasswordResetAlert(props: {
-  resetUrl: string
-  userEmail: string
+  resetUrl: string;
+  userEmail: string;
 }) {
-  const { resetUrl, userEmail } = props
+  const { resetUrl, userEmail } = props;
 
   return (
-    <Html lang="en" dir="ltr">
+    <Html dir="ltr" lang="en">
       <Tailwind>
         <Head />
         <Preview>Password reset requested for your GRANTED account</Preview>
@@ -30,28 +29,28 @@ export function PasswordResetAlert(props: {
             {/* Logo */}
             <Section className="mb-[32px] text-center">
               <Img
-                src="https://grantedtech.ca/assets/images/granted-logo.png"
                 alt="GRANTED"
                 className="mx-auto h-auto w-full max-w-[200px] object-cover"
+                src="https://grantedtech.ca/assets/images/granted-logo.png"
               />
             </Section>
 
             {/* Main Content */}
             <Section>
-              <Heading className="mb-[24px] text-center text-[24px] font-bold text-[#020304]">
+              <Heading className="mb-[24px] text-center font-bold text-[#020304] text-[24px]">
                 Password Reset Requested
               </Heading>
 
-              <Text className="mb-[16px] text-[16px] leading-[24px] text-[#020304]">
+              <Text className="mb-[16px] text-[#020304] text-[16px] leading-[24px]">
                 Hello,
               </Text>
 
-              <Text className="mb-[16px] text-[16px] leading-[24px] text-[#020304]">
+              <Text className="mb-[16px] text-[#020304] text-[16px] leading-[24px]">
                 We received a request to reset the password for your GRANTED
                 account associated with <strong>{userEmail}</strong>.
               </Text>
 
-              <Text className="mb-[24px] text-[16px] leading-[24px] text-[#020304]">
+              <Text className="mb-[24px] text-[#020304] text-[16px] leading-[24px]">
                 If you initiated this request, please click the button below to
                 complete your password reset. This link will expire in 24 hours
                 for security purposes.
@@ -60,47 +59,47 @@ export function PasswordResetAlert(props: {
               {/* Reset Button */}
               <Section className="mb-[32px] text-center">
                 <Button
+                  className="box-border inline-block rounded-[6px] bg-[#3B82F6] px-[32px] py-[12px] font-medium text-[16px] text-white no-underline"
                   href={resetUrl}
-                  className="box-border inline-block rounded-[6px] bg-[#3B82F6] px-[32px] py-[12px] text-[16px] font-medium text-white no-underline"
                 >
                   Reset Your Password
                 </Button>
               </Section>
 
-              <Text className="mb-[16px] text-[16px] leading-[24px] text-[#020304]">
+              <Text className="mb-[16px] text-[#020304] text-[16px] leading-[24px]">
                 If the button above doesn&apos;t work, you can copy and paste
                 this link into your browser:
               </Text>
 
-              <Text className="mb-[24px] text-[14px] leading-[20px] break-all text-[#3B82F6]">
-                <Link href={resetUrl} className="text-[#3B82F6] no-underline">
+              <Text className="mb-[24px] break-all text-[#3B82F6] text-[14px] leading-[20px]">
+                <Link className="text-[#3B82F6] no-underline" href={resetUrl}>
                   {resetUrl}
                 </Link>
               </Text>
 
               {/* Security Notice */}
               <Section className="mb-[24px] rounded-[6px] bg-[#F6F8FA] p-[16px]">
-                <Text className="mb-[8px] text-[14px] leading-[20px] font-medium text-[#020304]">
+                <Text className="mb-[8px] font-medium text-[#020304] text-[14px] leading-[20px]">
                   Security Notice:
                 </Text>
-                <Text className="m-0 text-[14px] leading-[20px] text-[#020304]">
+                <Text className="m-0 text-[#020304] text-[14px] leading-[20px]">
                   If you did not request this password reset, please ignore this
                   email. Your account remains secure and no changes have been
                   made.
                 </Text>
               </Section>
 
-              <Text className="mb-[8px] text-[16px] leading-[24px] text-[#020304]">
+              <Text className="mb-[8px] text-[#020304] text-[16px] leading-[24px]">
                 Need help? Contact our support team at{" "}
                 <Link
-                  href="mailto:support@grantedtech.ca"
                   className="text-[#3B82F6] no-underline"
+                  href="mailto:support@grantedtech.ca"
                 >
                   support@grantedtech.ca
                 </Link>
               </Text>
 
-              <Text className="text-[16px] leading-[24px] text-[#020304]">
+              <Text className="text-[#020304] text-[16px] leading-[24px]">
                 Best regards,
                 <br />
                 The GRANTED Team
@@ -108,27 +107,27 @@ export function PasswordResetAlert(props: {
             </Section>
 
             {/* Footer */}
-            <Section className="mt-[32px] border-t border-solid border-[#E5E7EB] pt-[24px]">
-              <Text className="mb-[8px] text-center text-[12px] leading-[16px] text-[#6B7280]">
+            <Section className="mt-[32px] border-[#E5E7EB] border-t border-solid pt-[24px]">
+              <Text className="mb-[8px] text-center text-[#6B7280] text-[12px] leading-[16px]">
                 AI-powered grant management platform helping organizations find,
                 apply for, and manage funding opportunities.
               </Text>
-              <Text className="mb-[8px] text-center text-[12px] leading-[16px] text-[#6B7280]">
+              <Text className="mb-[8px] text-center text-[#6B7280] text-[12px] leading-[16px]">
                 <Link
-                  href="https://grantedtech.ca"
                   className="text-[#3B82F6] no-underline"
+                  href="https://grantedtech.ca"
                 >
                   Visit GRANTED
                 </Link>
                 {" | "}
                 <Link
-                  href="https://grantedtech.ca/unsubscribe"
                   className="text-[#3B82F6] no-underline"
+                  href="https://grantedtech.ca/unsubscribe"
                 >
                   Unsubscribe
                 </Link>
               </Text>
-              <Text className="m-0 text-center text-[12px] leading-[16px] text-[#6B7280]">
+              <Text className="m-0 text-center text-[#6B7280] text-[12px] leading-[16px]">
                 © 2025 GRANTED. All rights reserved.
               </Text>
             </Section>
@@ -136,12 +135,12 @@ export function PasswordResetAlert(props: {
         </Body>
       </Tailwind>
     </Html>
-  )
+  );
 }
 
 PasswordResetAlert.PreviewProps = {
   resetUrl: "https://grantedtech.ca/reset-password?token=abc123def456",
   userEmail: "gideonaddoofori@gmail.com",
-}
+};
 
-export default PasswordResetAlert
+export default PasswordResetAlert;

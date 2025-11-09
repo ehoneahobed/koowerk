@@ -1,8 +1,5 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
 import {
   Bell,
   ChevronDown,
@@ -13,15 +10,18 @@ import {
   PanelLeft,
   Settings,
   User as UserIcon,
-} from "lucide-react"
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+} from "@/components/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,68 +30,66 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { ThemeToggle } from "@/components/theme-toggle"
-
-import { signOut } from "@/lib/auth-client"
-import { menuItems } from "@/lib/menu-data"
-import { cn } from "@/lib/utils"
-import { useSession } from "@/hooks/use-session"
+} from "@/components/ui/tooltip";
+import { useSession } from "@/hooks/use-session";
+import { signOut } from "@/lib/auth-client";
+import { menuItems } from "@/lib/menu-data";
+import { cn } from "@/lib/utils";
 
 export function PortalClientLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const { user } = useSession()
-  const pathname = usePathname()
-  const [isCollapsed, setIsCollapsed] = React.useState(false)
-  const router = useRouter()
+  const { user } = useSession();
+  const pathname = usePathname();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const router = useRouter();
 
   const getInitials = (name?: string | null) => {
-    if (!name) return ""
+    if (!name) {
+      return "";
+    }
     return name
       .split(" ")
       .map((n) => n[0])
-      .join("")
-  }
+      .join("");
+  };
 
   const getPageTitle = () => {
-    for (const item of menuItems) {
-      if (item.href === pathname) {
-        return item.label
+    const item = menuItems.find((menuItem) => {
+      if (menuItem.href === pathname) {
+        return menuItem;
       }
-      if (item.subMenu) {
-        for (const subItem of item.subMenu) {
-          if (subItem.href === pathname) {
-            return subItem.label
-          }
-        }
+      if (menuItem.subMenu) {
+        return menuItem.subMenu.find((subItem) => subItem.href === pathname);
       }
-    }
-    return "Dashboard"
-  }
+      return null;
+    }) ?? { label: "Dashboard" };
+
+    return item?.label;
+  };
 
   return (
     <TooltipProvider>
-      <div className="bg-muted/40 flex min-h-screen w-full flex-col">
+      <div className="flex min-h-screen w-full flex-col bg-muted/40">
         <aside
           className={cn(
-            "bg-background fixed inset-y-0 left-0 z-10 hidden flex-col border-r transition-all duration-300 sm:flex",
+            "fixed inset-y-0 left-0 z-10 hidden flex-col border-r bg-background transition-all duration-300 sm:flex",
             isCollapsed ? "w-14" : "w-64"
           )}
         >
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link
-              href="/portal"
               className="flex items-center gap-2 font-semibold"
+              href="/portal"
             >
               <Package2 className="h-6 w-6" />
               <span className={cn(isCollapsed && "hidden")}>
@@ -100,13 +98,13 @@ export function PortalClientLayout({
             </Link>
           </div>
           <nav className="flex-1 overflow-auto py-2">
-            <ul className="grid items-start px-2 text-sm font-medium lg:px-4">
+            <ul className="grid items-start px-2 font-medium text-sm lg:px-4">
               {menuItems.map((item) => (
                 <li key={item.label}>
                   {item.subMenu ? (
                     <Collapsible>
                       <CollapsibleTrigger asChild>
-                        <div className="text-muted-foreground hover:text-primary flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all">
+                        <div className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
                           <div className="flex items-center gap-3">
                             <item.icon className="h-4 w-4" />
                             {!isCollapsed && <span>{item.label}</span>}
@@ -117,9 +115,9 @@ export function PortalClientLayout({
                       <CollapsibleContent className="ml-7">
                         {item.subMenu.map((subItem) => (
                           <Link
-                            key={subItem.label}
+                            className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
                             href={{ pathname: subItem.href }}
-                            className="text-muted-foreground hover:text-primary flex items-center gap-3 rounded-lg px-3 py-2 transition-all"
+                            key={subItem.label}
                           >
                             <subItem.icon className="h-4 w-4" />
                             {subItem.label}
@@ -128,13 +126,13 @@ export function PortalClientLayout({
                       </CollapsibleContent>
                     </Collapsible>
                   ) : (
-                    <>
+                    <Fragment key={item.label}>
                       {isCollapsed ? (
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Link
+                              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
                               href={{ pathname: item.href || "#" }}
-                              className="text-muted-foreground hover:text-primary flex items-center gap-3 rounded-lg px-3 py-2 transition-all"
                             >
                               <item.icon className="h-4 w-4" />
                               <span className="sr-only">{item.label}</span>
@@ -146,14 +144,14 @@ export function PortalClientLayout({
                         </Tooltip>
                       ) : (
                         <Link
+                          className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
                           href={{ pathname: item.href || "#" }}
-                          className="text-muted-foreground hover:text-primary flex items-center gap-3 rounded-lg px-3 py-2 transition-all"
                         >
                           <item.icon className="h-4 w-4" />
                           {item.label}
                         </Link>
                       )}
-                    </>
+                    </Fragment>
                   )}
                 </li>
               ))}
@@ -163,13 +161,13 @@ export function PortalClientLayout({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant="ghost"
                   className="w-full justify-start gap-2 p-2"
+                  variant="ghost"
                 >
                   <Avatar className="h-8 w-8">
                     <AvatarImage
-                      src={user?.image || ""}
                       alt={user?.name || "User"}
+                      src={user?.image || ""}
                     />
                     <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
                   </Avatar>
@@ -179,7 +177,7 @@ export function PortalClientLayout({
                       isCollapsed && "hidden"
                     )}
                   >
-                    <p className="text-sm leading-none font-medium">
+                    <p className="font-medium text-sm leading-none">
                       {user?.name}
                     </p>
                     <p className="text-muted-foreground text-xs leading-none">
@@ -188,10 +186,10 @@ export function PortalClientLayout({
                   </div>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56" align="end" forceMount>
+              <DropdownMenuContent align="end" className="w-56" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm leading-none font-medium">
+                    <p className="font-medium text-sm leading-none">
                       {user?.name}
                     </p>
                     <p className="text-muted-foreground text-xs leading-none">
@@ -220,10 +218,10 @@ export function PortalClientLayout({
                     await signOut({
                       fetchOptions: {
                         onSuccess: () => {
-                          router.push(`/auth/signin?callbackUrl=${pathname}`)
+                          router.push(`/auth/signin?callbackUrl=${pathname}`);
                         },
                       },
-                    })
+                    });
                   }}
                 >
                   <LogOut className="mr-2 h-4 w-4" />
@@ -239,29 +237,29 @@ export function PortalClientLayout({
             isCollapsed ? "sm:pl-14" : "sm:pl-64"
           )}
         >
-          <header className="bg-background sticky top-0 z-30 flex h-14 items-center gap-4 border-b px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <Sheet>
               <SheetTrigger asChild>
-                <Button size="icon" variant="outline" className="sm:hidden">
+                <Button className="sm:hidden" size="icon" variant="outline">
                   <PanelLeft className="h-5 w-5" />
                   <span className="sr-only">Toggle Menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="sm:max-w-xs">
-                <nav className="grid gap-6 text-lg font-medium">
+              <SheetContent className="sm:max-w-xs" side="left">
+                <nav className="grid gap-6 font-medium text-lg">
                   <Link
+                    className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary font-semibold text-lg text-primary-foreground md:text-base"
                     href="#"
-                    className="group bg-primary text-primary-foreground flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full text-lg font-semibold md:text-base"
                   >
                     <Package2 className="h-5 w-5 transition-all group-hover:scale-110" />
                     <span className="sr-only">Auth Boilerplate</span>
                   </Link>
                   {menuItems.map((item) => (
-                    <React.Fragment key={item.label}>
+                    <Fragment key={item.label}>
                       {item.subMenu ? (
                         <Collapsible className="grid gap-4">
                           <CollapsibleTrigger className="flex items-center justify-between">
-                            <span className="text-lg font-semibold">
+                            <span className="font-semibold text-lg">
                               {item.label}
                             </span>
                             <ChevronDown className="h-5 w-5" />
@@ -269,9 +267,9 @@ export function PortalClientLayout({
                           <CollapsibleContent className="ml-4 grid gap-4">
                             {item.subMenu.map((subItem) => (
                               <Link
-                                key={subItem.label}
+                                className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
                                 href={{ pathname: subItem.href }}
-                                className="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5"
+                                key={subItem.label}
                               >
                                 <subItem.icon className="h-5 w-5" />
                                 {subItem.label}
@@ -281,23 +279,23 @@ export function PortalClientLayout({
                         </Collapsible>
                       ) : (
                         <Link
+                          className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
                           href={{ pathname: item.href || "#" }}
-                          className="text-muted-foreground hover:text-foreground flex items-center gap-4 px-2.5"
                         >
                           <item.icon className="h-5 w-5" />
                           {item.label}
                         </Link>
                       )}
-                    </React.Fragment>
+                    </Fragment>
                   ))}
                 </nav>
               </SheetContent>
             </Sheet>
             <Button
-              variant="outline"
-              size="icon"
               className="hidden sm:inline-flex"
               onClick={() => setIsCollapsed(!isCollapsed)}
+              size="icon"
+              variant="outline"
             >
               {isCollapsed ? (
                 <ChevronRight className="h-5 w-5" />
@@ -306,15 +304,15 @@ export function PortalClientLayout({
               )}
               <span className="sr-only">Toggle Sidebar</span>
             </Button>
-            <h1 className="text-lg font-semibold">{getPageTitle()}</h1>
+            <h1 className="font-semibold text-lg">{getPageTitle()}</h1>
             <div className="relative ml-auto flex-1 md:grow-0" />
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="relative">
+                <Button className="relative" size="icon" variant="outline">
                   <Bell className="h-5 w-5" />
                   <span className="sr-only">Notifications</span>
-                  <span className="border-background absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 bg-red-500" />
+                  <span className="-top-1 -right-1 absolute h-3 w-3 rounded-full border-2 border-background bg-red-500" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -337,7 +335,7 @@ export function PortalClientLayout({
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-primary text-center">
+                <DropdownMenuItem className="text-center text-primary">
                   View all notifications
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -349,5 +347,5 @@ export function PortalClientLayout({
         </div>
       </div>
     </TooltipProvider>
-  )
+  );
 }

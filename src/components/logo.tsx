@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
+import Image from "next/image";
+import Link from "next/link";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
-type Props = React.ComponentProps<"div">
+type Props = React.ComponentProps<"div">;
 
 export function Logo({ className, ...props }: Props) {
   return (
@@ -18,15 +18,15 @@ export function Logo({ className, ...props }: Props) {
         {...props}
       >
         <Image
-          src="/logo.png"
           alt="Logo"
           className="h-auto w-auto object-contain"
           height={200}
-          width={400}
           priority
+          src="/logo.png"
           unoptimized
+          width={400}
         />
       </div>
     </Link>
-  )
+  );
 }

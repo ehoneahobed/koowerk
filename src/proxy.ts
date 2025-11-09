@@ -1,7 +1,7 @@
-import { NextResponse, type NextRequest } from "next/server"
-import { getSession } from "@/actions/get-session"
+import { type NextRequest, NextResponse } from "next/server";
+import { getSession } from "@/actions/get-session";
 
-import { getSafeRedirectUrl } from "@/lib/redirect"
+import { getSafeRedirectUrl } from "@/lib/redirect";
 
 const ROUTE_CONFIG = {
   protected: [{ exact: false, path: "/portal" }],
@@ -14,7 +14,7 @@ const ROUTE_CONFIG = {
   api: [{ exact: false, path: "/api/contact" }],
   defaultRedirect: "/portal",
   loginPath: "/auth/signin",
-} as const
+} as const;
 
 function isRouteMatch(
   pathname: string,
@@ -22,62 +22,62 @@ function isRouteMatch(
 ) {
   return routes.some((route) => {
     if (route.exact) {
-      return pathname === route.path
+      return pathname === route.path;
     }
-    return pathname.startsWith(route.path)
-  })
+    return pathname.startsWith(route.path);
+  });
 }
 
 function buildRedirectUrl(base: string, redirectPath: string, nextUrl: URL) {
   const safePath = getSafeRedirectUrl(
     redirectPath,
     ROUTE_CONFIG.defaultRedirect
-  )
+  );
 
-  const redirectParam = `?callbackUrl=${encodeURIComponent(safePath)}`
-  return new URL(base + redirectParam, nextUrl)
+  const redirectParam = `?callbackUrl=${encodeURIComponent(safePath)}`;
+  return new URL(base + redirectParam, nextUrl);
 }
 
 export default async function middleware(req: NextRequest) {
-  const session = await getSession()
-  const { nextUrl } = req
-  const isLoggedIn = !!session
-  const isApiAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.api)
+  const session = await getSession();
+  const { nextUrl } = req;
+  const isLoggedIn = !!session;
+  const isApiAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.api);
   const isProtectedRoute = isRouteMatch(
     nextUrl.pathname,
     ROUTE_CONFIG.protected
-  )
-  const isAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.auth)
+  );
+  const isAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.auth);
 
   if (isApiAuthRoute) {
-    return NextResponse.next()
+    return NextResponse.next();
   }
 
   if (isAuthRoute) {
     if (isLoggedIn) {
       return NextResponse.redirect(
         new URL(ROUTE_CONFIG.defaultRedirect, nextUrl)
-      )
+      );
     }
-    return NextResponse.next()
+    return NextResponse.next();
   }
 
   if (isProtectedRoute && !isLoggedIn) {
-    let callbackUrl = nextUrl.pathname
+    let callbackUrl = nextUrl.pathname;
     if (nextUrl.search) {
-      callbackUrl += nextUrl.search
+      callbackUrl += nextUrl.search;
     }
 
     const loginRedirectUrl = buildRedirectUrl(
       ROUTE_CONFIG.loginPath,
       callbackUrl,
       nextUrl
-    )
+    );
 
-    return NextResponse.redirect(loginRedirectUrl)
+    return NextResponse.redirect(loginRedirectUrl);
   }
 
-  return NextResponse.next()
+  return NextResponse.next();
 }
 
 export const config = {
@@ -88,4 +88,4 @@ export const config = {
     // Always run for API routes
     "/(api|trpc)(.*)",
   ],
-}
+};

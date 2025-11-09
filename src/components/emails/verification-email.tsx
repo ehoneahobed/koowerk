@@ -1,4 +1,3 @@
-import * as React from "react"
 import {
   Body,
   Button,
@@ -13,13 +12,13 @@ import {
   Section,
   Tailwind,
   Text,
-} from "@react-email/components"
+} from "@react-email/components";
 
 export function VerificationEmail({
   verificationUrl,
 }: {
-  verificationUrl: string
-  unsubscribeUrl: string
+  verificationUrl: string;
+  unsubscribeUrl: string;
 }) {
   return (
     <Html>
@@ -30,14 +29,14 @@ export function VerificationEmail({
           <Container className="mx-auto px-[12px] py-[20px]">
             <Section className="mb-[32px] text-center">
               <Img
-                src="https://auth-system.com/assets/images/auth-system-logo.png"
                 alt="GRANTED"
                 className="mx-auto h-auto w-full max-w-[200px] object-cover"
+                src="https://auth-system.com/assets/images/auth-system-logo.png"
               />
             </Section>
 
             <Section className="rounded-[8px] bg-white p-[24px] shadow-sm">
-              <Heading className="mt-0 mb-[16px] text-[24px] font-bold text-gray-800">
+              <Heading className="mt-0 mb-[16px] font-bold text-[24px] text-gray-800">
                 Verify your email address
               </Heading>
 
@@ -47,8 +46,8 @@ export function VerificationEmail({
               </Text>
 
               <Button
-                href={verificationUrl}
                 className="box-border block rounded-[4px] bg-black px-[20px] py-[12px] text-center font-medium text-white no-underline"
+                href={verificationUrl}
               >
                 Verify Email Address
               </Button>
@@ -63,17 +62,17 @@ export function VerificationEmail({
                 into your browser:
               </Text>
 
-              <Text className="mt-[8px] text-[14px] break-all text-blue-600">
+              <Text className="mt-[8px] break-all text-[14px] text-blue-600">
                 <Link
-                  href={verificationUrl}
                   className="text-blue-600 no-underline"
+                  href={verificationUrl}
                 >
                   {verificationUrl}
                 </Link>
               </Text>
             </Section>
 
-            <Text className="mb-[24px] text-[14px] leading-[22px] text-[#020304]">
+            <Text className="mb-[24px] text-[#020304] text-[14px] leading-[22px]">
               Thank you for using AUTH SYSTEM to streamline your authentication
               process. We&apos;re committed to keeping your funding
               opportunities secure and accessible.
@@ -81,20 +80,20 @@ export function VerificationEmail({
 
             <Hr className="my-[32px] border-gray-200" />
 
-            <Text className="mb-[8px] text-center text-[12px] leading-[18px] text-gray-600">
+            <Text className="mb-[8px] text-center text-[12px] text-gray-600 leading-[18px]">
               AUTH SYSTEM is a modern authentication system built with Next.js,
               Better Auth, Prisma, and Tailwind CSS.
             </Text>
 
-            <Text className="m-0 text-center text-[12px] leading-[16px] text-gray-500">
+            <Text className="m-0 text-center text-[12px] text-gray-500 leading-[16px]">
               © 2025 AUTH SYSTEM. All rights reserved.
             </Text>
 
             <Section className="mt-[16px] text-center">
-              <Text className="text-[12px] text-[#3B82F6] no-underline">
+              <Text className="text-[#3B82F6] text-[12px] no-underline">
                 <Link
-                  href="https://auth-system.com"
                   className="text-[#3B82F6] no-underline"
+                  href="https://auth-system.com"
                 >
                   Visit AUTH SYSTEM
                 </Link>
@@ -104,7 +103,7 @@ export function VerificationEmail({
         </Body>
       </Tailwind>
     </Html>
-  )
+  );
 }
 
-export default VerificationEmail
+export default VerificationEmail;

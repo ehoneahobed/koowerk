@@ -1,9 +1,9 @@
-import { PortalClientLayout } from "./_components/client-layout"
+import { PortalClientLayout } from "./_components/client-layout";
 
 export default function PortalLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  return <PortalClientLayout>{children}</PortalClientLayout>
+  return <PortalClientLayout>{children}</PortalClientLayout>;
 }
