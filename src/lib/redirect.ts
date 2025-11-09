@@ -9,7 +9,7 @@ export function isValidInternalPath(path: string): boolean {
     !path.includes("@") && // No user info
     !path.includes("\\") && // No backslashes
     path.length < 2048 // Reasonable length limit
-  )
+  );
 }
 
 /**
@@ -20,8 +20,8 @@ export function getSafeRedirectUrl(
   fallback = "/portal"
 ): string {
   if (!redirectPath) {
-    return fallback
+    return fallback;
   }
 
-  return isValidInternalPath(redirectPath) ? redirectPath : fallback
+  return isValidInternalPath(redirectPath) ? redirectPath : fallback;
 }

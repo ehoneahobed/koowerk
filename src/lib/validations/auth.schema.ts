@@ -1,11 +1,11 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const signInSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(1, { message: "Password is required." }),
-})
+});
 
-export const signInWithMagicLinkSchema = signInSchema.pick({ email: true })
+export const signInWithMagicLinkSchema = signInSchema.pick({ email: true });
 
 export const signUpSchema = z
   .object({
@@ -29,9 +29,9 @@ export const signUpSchema = z
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match.",
     path: ["confirmPassword"],
-  })
+  });
 
-export const forgotPasswordSchema = signInSchema.pick({ email: true })
+export const forgotPasswordSchema = signInSchema.pick({ email: true });
 
 export const resetPasswordSchema = z
   .object({
@@ -55,7 +55,7 @@ export const resetPasswordSchema = z
   .refine((data) => data.newPassword === data.confirmPassword, {
     message: "Passwords do not match",
     path: ["confirmPassword"],
-  })
+  });
 
 export const changePasswordSchema = z
   .object({
@@ -82,16 +82,16 @@ export const changePasswordSchema = z
   .refine((data) => data.newPassword === data.confirmNewPassword, {
     message: "Passwords do not match",
     path: ["confirmNewPassword"],
-  })
+  });
 
-export const sendVerificationSchema = signInSchema.pick({ email: true })
+export const sendVerificationSchema = signInSchema.pick({ email: true });
 
-export type SignInFormData = z.infer<typeof signInSchema>
-export type SignUpFormData = z.infer<typeof signUpSchema>
-export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>
-export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>
+export type SignInFormData = z.infer<typeof signInSchema>;
+export type SignUpFormData = z.infer<typeof signUpSchema>;
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export type SignInWithMagicLinkFormData = z.infer<
   typeof signInWithMagicLinkSchema
->
-export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>
-export type SendVerificationFormData = z.infer<typeof sendVerificationSchema>
+>;
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+export type SendVerificationFormData = z.infer<typeof sendVerificationSchema>;

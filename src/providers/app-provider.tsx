@@ -1,23 +1,18 @@
-"use client"
+"use client";
 
-import { ThemeProvider } from "@/providers/theme-provider"
+import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/providers/theme-provider";
 
-import { Toaster } from "@/components/ui/sonner"
-
-interface ProvidersProps {
-  children: React.ReactNode
-}
-
-export function AppProviders({ children }: ProvidersProps) {
+export function AppProviders(props: React.PropsWithChildren) {
   return (
     <ThemeProvider
       attribute="class"
       defaultTheme="system"
-      enableSystem
       disableTransitionOnChange
+      enableSystem
     >
-      {children}
+      {props.children}
       <Toaster />
     </ThemeProvider>
-  )
+  );
 }

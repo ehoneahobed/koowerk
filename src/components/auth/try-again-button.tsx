@@ -1,19 +1,19 @@
-'use client'
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function TryAgainButton() {
-  const router = useRouter()
+  const router = useRouter();
 
   return (
-    <Button 
-      variant="ghost"
+    <Button
+      className="-mx-2 h-auto cursor-pointer rounded-sm px-2 py-1 font-medium text-primary text-xs hover:bg-primary/10"
+      onClick={() => router.push("/auth/signin?callbackUrl=/portal")}
       size="sm"
-      className="h-auto px-2 py-1 text-xs font-medium text-primary hover:bg-primary/10 rounded-sm -mx-2 cursor-pointer"
-      onClick={() => router.push('/auth/signin?callbackUrl=/portal')}
+      variant="ghost"
     >
       try again
     </Button>
-  )
-} 
+  );
+}

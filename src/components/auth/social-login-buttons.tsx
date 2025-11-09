@@ -1,38 +1,37 @@
-"use client"
+"use client";
 
-import { FaGithub, FaGoogle } from "react-icons/fa"
-import { MdEmail } from "react-icons/md"
+import { FaGithub, FaGoogle } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-
-import { getLastUsedLoginMethod } from "@/lib/auth-client"
-import { signInWithProvider } from "@/lib/auth/actions"
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { signInWithProvider } from "@/lib/auth/actions";
+import { getLastUsedLoginMethod } from "@/lib/auth-client";
 
 export function SocialLoginButtons({
   searchParams,
 }: {
-  searchParams?: { from?: string }
+  searchParams?: { from?: string };
 }) {
-  const showGithub = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "true"
-  const showGoogle = process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true"
-  const showEmail = process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true"
-  const lastLoginMethod = getLastUsedLoginMethod()
+  const showGithub = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "true";
+  const showGoogle = process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true";
+  const showEmail = process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true";
+  const lastLoginMethod = getLastUsedLoginMethod();
 
-  const showSocial = showGithub || showGoogle
+  const showSocial = showGithub || showGoogle;
 
   const handleEmailSubmit = async (formData: FormData) => {
-    const email = formData.get("email") as string
+    const email = formData.get("email") as string;
     await signInWithProvider({
       provider: "magic-link",
       email,
       from: searchParams?.from,
-    })
-  }
+    });
+  };
 
-  if (!showSocial && !showEmail) {
-    return null
+  if (!(showSocial || showEmail)) {
+    return null;
   }
 
   return (
@@ -49,15 +48,15 @@ export function SocialLoginButtons({
               }
             >
               <Button
+                className="relative flex w-full items-center justify-center gap-2"
                 type="submit"
                 variant="outline"
-                className="relative flex w-full items-center justify-center gap-2"
               >
                 <FaGithub className="h-5 w-5" />
                 <span>Continue with GitHub</span>
                 {lastLoginMethod === "github" && (
                   <Badge
-                    className="absolute -top-3 -right-3 z-10"
+                    className="-top-3 -right-3 absolute z-10"
                     variant="outline"
                   >
                     Last used
@@ -76,15 +75,15 @@ export function SocialLoginButtons({
               }
             >
               <Button
+                className="relative flex w-full items-center justify-center gap-2"
                 type="submit"
                 variant="outline"
-                className="relative flex w-full items-center justify-center gap-2"
               >
                 <FaGoogle className="h-5 w-5" />
                 <span>Continue with Google</span>
                 {lastLoginMethod === "google" && (
                   <Badge
-                    className="absolute -top-3 -right-3 z-10"
+                    className="-top-3 -right-3 absolute z-10"
                     variant="outline"
                   >
                     Last used
@@ -102,7 +101,7 @@ export function SocialLoginButtons({
             <div className="w-full border-t" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-background text-muted-foreground px-2">Or</span>
+            <span className="bg-background px-2 text-muted-foreground">Or</span>
           </div>
         </div>
       )}
@@ -110,21 +109,21 @@ export function SocialLoginButtons({
       {showEmail && (
         <form action={handleEmailSubmit} className="space-y-2">
           <Input
-            type="email"
             name="email"
             placeholder="name@example.com"
             required
+            type="email"
           />
           <Button
+            className="relative flex w-full items-center justify-center gap-2"
             type="submit"
             variant="outline"
-            className="relative flex w-full items-center justify-center gap-2"
           >
             <MdEmail className="h-5 w-5" />
             <span>Continue with Email</span>
             {lastLoginMethod === "email" && (
               <Badge
-                className="absolute -top-3 -right-3 z-10"
+                className="-top-3 -right-3 absolute z-10"
                 variant="outline"
               >
                 Last used
@@ -134,5 +133,5 @@ export function SocialLoginButtons({
         </form>
       )}
     </div>
-  )
+  );
 }

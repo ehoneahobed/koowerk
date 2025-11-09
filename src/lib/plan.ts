@@ -2,7 +2,7 @@
 export const STRIPE_PRICE_IDS = {
   starter: process.env.STRIPE_STARTER_PRICE_ID || "price_starter_monthly",
   pro: process.env.STRIPE_PRO_PRICE_ID || "price_pro_monthly",
-} as const
+} as const;
 
 // Plan configurations
 export const PLANS = {
@@ -33,6 +33,6 @@ export const PLANS = {
       bookingLinks: -1, // -1 means unlimited
     },
   },
-} as const
+} as const;
 
-export type PlanName = keyof typeof PLANS
+export type PlanName = keyof typeof PLANS;

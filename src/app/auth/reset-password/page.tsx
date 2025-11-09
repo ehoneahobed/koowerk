@@ -1,24 +1,24 @@
-import type { Metadata } from "next"
-import { redirect } from "next/navigation"
-import { getSession } from "@/actions/get-session"
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSession } from "@/actions/get-session";
 
-import { Logo } from "@/components/logo"
+import { Logo } from "@/components/logo";
 
-import { ResetPasswordForm } from "./reset-password-form"
+import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = {
   title: "Reset Password",
   description: "Reset your password",
-}
+};
 
 export default async function ResetPasswordPage(
   props: PageProps<"/auth/reset-password">
 ) {
-  const { token } = await props.searchParams
-  const session = await getSession()
+  const { token } = await props.searchParams;
+  const session = await getSession();
 
   if (session) {
-    redirect("/portal")
+    redirect("/portal");
   }
 
   return (
@@ -26,10 +26,10 @@ export default async function ResetPasswordPage(
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center justify-center gap-4 text-center">
           <Logo className="mb-3" />
-          <h3 className="text-lg font-semibold text-gray-800">
+          <h3 className="font-semibold text-gray-800 text-lg">
             Create new password
           </h3>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-gray-600 text-sm">
             Please enter your new password below.
           </p>
         </div>
@@ -38,5 +38,5 @@ export default async function ResetPasswordPage(
         </div>
       </div>
     </div>
-  )
+  );
 }

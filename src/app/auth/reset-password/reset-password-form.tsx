@@ -1,13 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { toast } from "sonner"
-
-import { Button } from "@/components/ui/button"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Loader } from "@/components/loader";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -15,26 +14,25 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { PasswordInput } from "@/components/ui/password-input"
-import { Loader } from "@/components/loader"
+} from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 
-import { resetPassword } from "@/lib/auth-client"
+import { resetPassword } from "@/lib/auth-client";
 import {
-  resetPasswordSchema,
   type ResetPasswordFormData,
-} from "@/lib/validations/auth.schema"
+  resetPasswordSchema,
+} from "@/lib/validations/auth.schema";
 
 type ResetPasswordFormProps = {
   searchParams: {
-    token?: string
-  }
-}
+    token?: string;
+  };
+};
 
 export function ResetPasswordForm(props: ResetPasswordFormProps) {
-  const { token } = props.searchParams
-  const router = useRouter()
-  const [isMutating, setIsMutating] = useState(false)
+  const { token } = props.searchParams;
+  const router = useRouter();
+  const [isMutating, setIsMutating] = useState(false);
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
@@ -42,42 +40,42 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
       newPassword: "",
       confirmPassword: "",
     },
-  })
+  });
 
   async function onSubmit(data: ResetPasswordFormData) {
     if (!token) {
-      toast.error("Invalid token")
-      return
+      toast.error("Invalid token");
+      return;
     }
     await resetPassword(
       { newPassword: data.newPassword, token },
       {
         onRequest: () => {
-          setIsMutating(true)
+          setIsMutating(true);
         },
         onResponse: () => {
-          setIsMutating(false)
+          setIsMutating(false);
         },
         onSuccess: () => {
-          toast.success("Password reset successfully!")
-          router.push("/auth/signin")
+          toast.success("Password reset successfully!");
+          router.push("/auth/signin");
         },
         onError: ({ error }) => {
-          console.log({ error })
+          console.log({ error });
           if ([400, 500].includes(error.status)) {
-            toast.error("Something went wrong. Please try again.")
-            return
+            toast.error("Something went wrong. Please try again.");
+            return;
           }
 
-          toast.error(error.message)
+          toast.error(error.message);
         },
       }
-    )
+    );
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+      <form className="mt-6 space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
           name="newPassword"
@@ -104,10 +102,10 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isMutating}>
+        <Button className="w-full" disabled={isMutating} type="submit">
           {isMutating ? <Loader /> : "Reset Password"}
         </Button>
       </form>
     </Form>
-  )
+  );
 }

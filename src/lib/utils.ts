@@ -1,13 +1,17 @@
-import type { Route } from "next"
-import bcrypt from "bcryptjs"
-import { clsx, type ClassValue } from "clsx"
-import jwt, { JsonWebTokenError, JwtPayload, SignOptions } from "jsonwebtoken"
-import { twMerge } from "tailwind-merge"
-
-import { getSafeRedirectUrl } from "@/lib/redirect"
+import bcrypt from "bcryptjs";
+import { type ClassValue, clsx } from "clsx";
+import jwt, {
+  JsonWebTokenError,
+  type JwtPayload,
+  type SignOptions,
+} from "jsonwebtoken";
+import type { Route } from "next";
+import { twMerge } from "tailwind-merge";
+import { env } from "@/lib/env";
+import { getSafeRedirectUrl } from "@/lib/redirect";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 /**
@@ -20,11 +24,11 @@ export function cn(...inputs: ClassValue[]) {
  */
 export async function saltAndHash(password: string): Promise<string> {
   try {
-    const salt = await bcrypt.genSalt(10)
-    const hash = await bcrypt.hash(password, salt)
-    return hash
+    const salt = await bcrypt.genSalt(10);
+    const hash = await bcrypt.hash(password, salt);
+    return hash;
   } catch (error) {
-    throw new Error("Failed to hash password", { cause: error })
+    throw new Error("Failed to hash password", { cause: error });
   }
 }
 
@@ -44,21 +48,21 @@ export async function verifyPassword({
   password,
   hash,
 }: {
-  password: string
-  hash: string
+  password: string;
+  hash: string;
 }): Promise<boolean> {
   try {
-    const result = await bcrypt.compare(password, hash)
-    return result
+    const result = await bcrypt.compare(password, hash);
+    return result;
   } catch (error) {
-    throw new Error("Failed to verify password", { cause: error })
+    throw new Error("Failed to verify password", { cause: error });
   }
 }
 
 type JWTTokenProps = {
-  email?: string
-  userId?: string
-}
+  email?: string;
+  userId?: string;
+};
 
 /**
  * The function generates a JWT token with a specified role and email, using a secret key and setting
@@ -74,17 +78,17 @@ export function generateToken(
   options: JWTTokenProps,
   expiresIn: SignOptions["expiresIn"] = "24h"
 ): string {
-  const token = jwt.sign(options, process.env.JWT_SECRET!, {
+  const token = jwt.sign(options, env.BETTER_AUTH_SECRET, {
     expiresIn,
-  })
-  return token
+  });
+  return token;
 }
 
-interface TokenVerificationResult {
-  valid: boolean
-  expired: boolean
-  decoded?: string | JwtPayload
-}
+type TokenVerificationResult = {
+  valid: boolean;
+  expired: boolean;
+  decoded?: string | JwtPayload;
+};
 
 /**
  * The function `verifyToken` verifies a token using a secret key and returns a result indicating if
@@ -99,17 +103,16 @@ interface TokenVerificationResult {
  */
 export function verifyToken(token: string): TokenVerificationResult {
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!)
-    return { valid: true, expired: false, decoded }
+    const decoded = jwt.verify(token, env.BETTER_AUTH_SECRET);
+    return { valid: true, expired: false, decoded };
   } catch (error) {
     if (
       error instanceof JsonWebTokenError &&
       error.name === "TokenExpiredError"
     ) {
-      return { valid: false, expired: true }
-    } else {
-      return { valid: false, expired: false }
+      return { valid: false, expired: true };
     }
+    return { valid: false, expired: false };
   }
 }
 
@@ -126,8 +129,8 @@ export function verifyToken(token: string): TokenVerificationResult {
 export function redirectAfterLogin({
   callbackUrl,
 }: {
-  callbackUrl: Route
+  callbackUrl: Route;
 }): Route {
-  const safeCallbackUrl = getSafeRedirectUrl(callbackUrl)
-  return `/auth/signin?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
+  const safeCallbackUrl = getSafeRedirectUrl(callbackUrl);
+  return `/auth/signin?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`;
 }

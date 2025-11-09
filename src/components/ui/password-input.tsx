@@ -1,37 +1,37 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff } from "lucide-react";
+import { type ComponentProps, useState } from "react";
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
-export function PasswordInput(props: React.ComponentProps<"input">) {
-  const [showPassword, setShowPassword] = React.useState(false)
+export function PasswordInput(props: ComponentProps<"input">) {
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="relative">
       <Input
-        type={showPassword ? "text" : "password"}
         className={cn("pr-10", props.className)}
+        type={showPassword ? "text" : "password"}
         {...props}
       />
       <Button
-        type="button"
-        variant="ghost"
-        size="sm"
+        aria-label={showPassword ? "Hide password" : "Show password"}
         className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent"
         onClick={() => setShowPassword((prev) => !prev)}
-        aria-label={showPassword ? "Hide password" : "Show password"}
+        size="sm"
+        type="button"
+        variant="ghost"
       >
         {showPassword ? (
-          <EyeOff className="h-4 w-4" aria-hidden="true" />
+          <EyeOff aria-hidden="true" className="h-4 w-4" />
         ) : (
-          <Eye className="h-4 w-4" aria-hidden="true" />
+          <Eye aria-hidden="true" className="h-4 w-4" />
         )}
       </Button>
     </div>
-  )
+  );
 }

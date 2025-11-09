@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { toast } from "sonner"
-
-import { Button } from "@/components/ui/button"
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { Loader } from "@/components/loader";
+import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -14,28 +14,27 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Loader } from "@/components/loader"
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 
-import { requestPasswordReset } from "@/lib/auth-client"
+import { requestPasswordReset } from "@/lib/auth-client";
 import {
-  forgotPasswordSchema,
   type ForgotPasswordFormData,
-} from "@/lib/validations/auth.schema"
+  forgotPasswordSchema,
+} from "@/lib/validations/auth.schema";
 
 export function ForgotPasswordForm() {
-  const [isSuccess, setIsSuccess] = useState(false)
-  const [isMutating, setIsMutating] = useState(false)
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isMutating, setIsMutating] = useState(false);
 
   const form = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
-  })
+  });
 
   async function onSubmit(values: ForgotPasswordFormData) {
     // Normalize email to lowercase for case-insensitive comparison
-    const normalizedEmail = values.email.trim().toLowerCase()
+    const normalizedEmail = values.email.trim().toLowerCase();
 
     await requestPasswordReset(
       {
@@ -44,51 +43,51 @@ export function ForgotPasswordForm() {
       },
       {
         onRequest: () => {
-          setIsMutating(true)
+          setIsMutating(true);
         },
         onResponse: () => {
-          setIsMutating(false)
+          setIsMutating(false);
         },
         onSuccess: () => {
-          setIsSuccess(true)
+          setIsSuccess(true);
           toast.success(
             "If an account with that email exists, a password reset link has been sent."
-          )
+          );
         },
         onError: ({ error }) => {
           if (error.status === 500) {
-            toast.error("Something went wrong. Please try again.")
-            return
+            toast.error("Something went wrong. Please try again.");
+            return;
           }
 
-          toast.error(error.message)
+          toast.error(error.message);
         },
       }
-    )
+    );
   }
 
   if (isSuccess) {
     return (
       <div className="space-y-6 text-center">
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-green-600">
+          <h3 className="font-semibold text-green-600 text-lg">
             Check your email
           </h3>
-          <p className="text-sm text-gray-600">
+          <p className="text-gray-600 text-sm">
             We&apos;ve sent a password reset link to {form.getValues("email")}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-gray-500 text-xs">
             The link will expire in 1 hour for security reasons.
           </p>
         </div>
         <div className="space-y-4">
           <Button
+            className="w-full"
             onClick={() => {
-              setIsSuccess(false)
-              form.reset()
+              setIsSuccess(false);
+              form.reset();
             }}
             variant="outline"
-            className="w-full"
           >
             Send another reset link
           </Button>
@@ -97,12 +96,12 @@ export function ForgotPasswordForm() {
           </Button>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
           name="email"
@@ -111,9 +110,9 @@ export function ForgotPasswordForm() {
               <FormLabel>Email address</FormLabel>
               <FormControl>
                 <Input
-                  type="email"
-                  placeholder="name@example.com"
                   autoComplete="email"
+                  placeholder="name@example.com"
+                  type="email"
                   {...field}
                   disabled={isMutating}
                 />
@@ -123,9 +122,9 @@ export function ForgotPasswordForm() {
           )}
         />
         <Button
-          type="submit"
           className="w-full cursor-pointer"
           disabled={isMutating}
+          type="submit"
         >
           {isMutating ? <Loader /> : "Send reset link"}
         </Button>
@@ -136,5 +135,5 @@ export function ForgotPasswordForm() {
         </div>
       </form>
     </Form>
-  )
+  );
 }

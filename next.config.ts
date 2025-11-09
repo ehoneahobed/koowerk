@@ -1,4 +1,4 @@
-import type { NextConfig } from "next"
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   compiler: {
@@ -14,6 +14,6 @@ const nextConfig: NextConfig = {
     typedEnv: true,
     turbopackFileSystemCacheForDev: true,
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

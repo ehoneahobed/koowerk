@@ -1,18 +1,24 @@
-import { checkout, polar, portal, usage, webhooks } from "@polar-sh/better-auth"
-import { Polar } from "@polar-sh/sdk"
-import { betterAuth } from "better-auth"
-import { prismaAdapter } from "better-auth/adapters/prisma"
-import { lastLoginMethod, magicLink, twoFactor } from "better-auth/plugins"
+import {
+  checkout,
+  polar,
+  portal,
+  usage,
+  webhooks,
+} from "@polar-sh/better-auth";
+import { Polar } from "@polar-sh/sdk";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { lastLoginMethod, magicLink, twoFactor } from "better-auth/plugins";
 
-import { PasswordResetAlert, VerificationEmail } from "@/components/emails"
+import { PasswordResetAlert, VerificationEmail } from "@/components/emails";
 
-import { prisma } from "@/lib/prisma"
-import { sendEmail } from "@/lib/send-email"
+import { prisma } from "@/lib/prisma";
+import { sendEmail } from "@/lib/send-email";
 
 const polarClient = new Polar({
   accessToken: process.env.POLAR_ACCESS_TOKEN,
   server: "sandbox",
-})
+});
 
 export const auth = betterAuth({
   appName: "Auth System",
@@ -27,14 +33,14 @@ export const auth = betterAuth({
         to: user.email,
         subject: "Reset your password",
         react: PasswordResetAlert({ resetUrl: url, userEmail: user.email }),
-      })
+      });
     },
   },
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
-      const host = new URL(url).host
+      const host = new URL(url).host;
 
       await sendEmail({
         to: user.email,
@@ -43,7 +49,7 @@ export const auth = betterAuth({
           verificationUrl: url,
           unsubscribeUrl: `${host}/unsubscribe`,
         }),
-      })
+      });
     },
   },
   socialProviders: {
@@ -67,7 +73,7 @@ export const auth = betterAuth({
   plugins: [
     magicLink({
       sendMagicLink: async ({ email, url }) => {
-        const { host } = new URL(url)
+        const { host } = new URL(url);
 
         await sendEmail({
           to: email,
@@ -76,7 +82,7 @@ export const auth = betterAuth({
             verificationUrl: url,
             unsubscribeUrl: `${host}/unsubscribe`,
           }),
-        })
+        });
       },
     }),
     twoFactor(),
@@ -103,23 +109,8 @@ export const auth = betterAuth({
         usage(),
         webhooks({
           secret: process.env.POLAR_WEBHOOK_SECRET as string,
-          onCheckoutCreated: async (payload) => {
-            console.log(payload)
-          },
-          onSubscriptionCreated: async (payload) => {
-            console.log(payload)
-          },
-          onCustomerStateChanged: async (payload) => {
-            console.log(payload)
-          },
-          onOrderPaid: async (payload) => {
-            console.log(payload)
-          },
-          onPayload: async (payload) => {
-            console.log(payload)
-          },
         }),
       ],
     }),
   ],
-})
+});

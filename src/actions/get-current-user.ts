@@ -1,7 +1,7 @@
-import { getSession } from "@/actions/get-session"
-import type { User } from "@/generated/prisma"
+import { getSession } from "@/actions/get-session";
+import type { User } from "@/generated/prisma";
 
-import { prisma } from "@/lib/prisma"
+import { prisma } from "@/lib/prisma";
 
 /**
  * Get the current user
@@ -9,27 +9,27 @@ import { prisma } from "@/lib/prisma"
  */
 export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
   try {
-    const session = await getSession()
+    const session = await getSession();
     if (!session?.user) {
-      return null
+      return null;
     }
 
     const user = await prisma.user.findUnique({
       where: {
         id: session.user.id,
       },
-    })
+    });
 
     if (!user) {
-      return null
+      return null;
     }
 
     // exclude password
-    const { password: _password, ...userWithoutPassword } = user
+    const { password: _password, ...userWithoutPassword } = user;
 
-    return userWithoutPassword
+    return userWithoutPassword;
   } catch (error) {
-    console.error("Error getting current user:", error)
-    return null
+    console.error("Error getting current user:", error);
+    return null;
   }
 }
