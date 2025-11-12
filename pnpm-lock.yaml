@@ -20,6 +20,9 @@ importers:
       '@prisma/client':
         specifier: ^6.19.0
         version: 6.19.0(prisma@6.19.0(typescript@5.9.3))(typescript@5.9.3)
+      '@radix-ui/react-alert-dialog':
+        specifier: ^1.1.15
+        version: 1.1.15(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@radix-ui/react-avatar':
         specifier: ^1.1.11
         version: 1.1.11(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -38,12 +41,18 @@ importers:
       '@radix-ui/react-label':
         specifier: ^2.1.8
         version: 2.1.8(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@radix-ui/react-popover':
+        specifier: ^1.1.15
+        version: 1.1.15(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@radix-ui/react-separator':
         specifier: ^1.1.8
         version: 1.1.8(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@radix-ui/react-slot':
         specifier: ^1.2.4
         version: 1.2.4(@types/react@19.2.2)(react@19.2.0)
+      '@radix-ui/react-tabs':
+        specifier: ^1.1.13
+        version: 1.1.13(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@radix-ui/react-tooltip':
         specifier: ^1.2.8
         version: 1.2.8(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
@@ -53,6 +62,18 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.90.7
         version: 5.90.7(react@19.2.0)
+      '@tiptap/extension-image':
+        specifier: ^3.10.6
+        version: 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-link':
+        specifier: ^3.10.6
+        version: 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/react':
+        specifier: ^3.10.6
+        version: 3.10.6(@floating-ui/dom@1.7.4)(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+      '@tiptap/starter-kit':
+        specifier: ^3.10.6
+        version: 3.10.6
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -83,6 +104,9 @@ importers:
       react:
         specifier: ^19.2.0
         version: 19.2.0
+      react-day-picker:
+        specifier: ^9.11.1
+        version: 9.11.1(react@19.2.0)
       react-dom:
         specifier: ^19.2.0
         version: 19.2.0(react@19.2.0)
@@ -1503,6 +1527,9 @@ packages:
       react-redux:
         optional: true
 
+  '@remirror/core-constants@3.0.0':
+    resolution: {integrity: sha512-42aWfPrimMfDKDi4YegyS7x+/0tlzaqwPQCULLanv3DMIlu96KTJR0fM5isWX2UViOqlGnX6YFgqWepcX+XMNg==}
+
   '@selderee/plugin-htmlparser2@0.11.0':
     resolution: {integrity: sha512-P33hHGdldxGabLFjPPpaTxVolMrzrcegejx+0GxjrIb9Zv48D8yAIA/QTDR2dFl7Uz7urX8aX6+5bCZslr+gWQ==}
 
@@ -1646,6 +1673,160 @@ packages:
     resolution: {integrity: sha512-ldZXEhOBb8Is7xLs01fR3YEc3DERiz5silj8tnGkFZytt1abEvl/GhUmCE0PMLaMPTa3Jk4HbKmRlHmu+gCftg==}
     engines: {node: '>=12'}
 
+  '@tiptap/core@3.10.6':
+    resolution: {integrity: sha512-q6QmmQqxqOU/O7Ss0eqym7v74KNuQ5tSVbi/hgDX9UKvurKGkLGS7e7nJROHYUoSrYoLLNAjvit6zHpXuiFhMA==}
+    peerDependencies:
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-blockquote@3.10.6':
+    resolution: {integrity: sha512-j4qyE/P9sPRhnXSi8XctYEp2T0IEDZpy91KwQnDZ3ihd9gcRkrrmIbfJWJAKhVeJi/LZNts4lKAfAB6Zs43qOg==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-bold@3.10.6':
+    resolution: {integrity: sha512-A+ZAWglRXeJOhB9mzlbAcSw954aOCck976Dr4nEoeDaLCWwzw1bCFilo8/Zd+mQSpKDy8+eJZCwzbccN5PtCcA==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-bubble-menu@3.10.6':
+    resolution: {integrity: sha512-OBjoEKBn99xA1kp4wqiY1Ztj6EVFNKIyRSnztgsOWiGuWNaKQbBNpvKxuzR7kUPihq8/wtDMfVp9BhuZKCfycQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-bullet-list@3.10.6':
+    resolution: {integrity: sha512-N4Hi+6v2QF1oGdQxMeZ9uGc3H0GYUYOMWSpJac59GNz+jMZh1IRBlmVhiciLoY12TURVi3tllTJVDBXYQa8W5w==}
+    peerDependencies:
+      '@tiptap/extension-list': ^3.10.6
+
+  '@tiptap/extension-code-block@3.10.6':
+    resolution: {integrity: sha512-duPqDr8lzhmOe5danhCKP7zvfSA7dd9q1RknvHesyfd5cuMmyPI2ddqGTXSu1jPiBQHim4RT9aw1lg5FSeNJ7Q==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-code@3.10.6':
+    resolution: {integrity: sha512-itosQ8SKOMsAB1z/PTkiFtm7T5tKDRaI/C4jWXfNkD2ixwJ8wmtbPNgOzoGfEB5z0/oIya9XVzxuyG7D7WTsbw==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-document@3.10.6':
+    resolution: {integrity: sha512-U1ZM6ABhk7fQSDLfvDeEbOxFT5v175URka0r21DzEoBuUJaNyK6L0s6klghkgB+6FUAIqX4ZmOos4hMV8GeLQA==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-dropcursor@3.10.6':
+    resolution: {integrity: sha512-e0VAvD7WpU6xh1T+DdbcgFyUeQkd+2bZTPLvUXZTi1uU9ak8vDfdCe3h9fNlmLfHuKdRt2a/DY8Jd9WMpBVWHg==}
+    peerDependencies:
+      '@tiptap/extensions': ^3.10.6
+
+  '@tiptap/extension-floating-menu@3.10.6':
+    resolution: {integrity: sha512-AdgYzCiJfKxXw1bnzANL8NhWVQ0jeauAPHu57X4AaumG8pRSBE/Hi9yqNbjk9V3km3DysXqe/jsNlHCqfm0xrg==}
+    peerDependencies:
+      '@floating-ui/dom': ^1.0.0
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-gapcursor@3.10.6':
+    resolution: {integrity: sha512-H5poAJ0MqKaMJOIi9xPzbzxxmeoHlzA11m1NillqdOWeup/2poAplLJWR3mKO/XgT2R/VA04+jwX+hcCdKLEzQ==}
+    peerDependencies:
+      '@tiptap/extensions': ^3.10.6
+
+  '@tiptap/extension-hard-break@3.10.6':
+    resolution: {integrity: sha512-FyozGStZ4zpilWJO8KHY29c21Ecxm9Su5iZ1SmYboVQQf5Gek1E/qH4KmpU20P2791GZEoMlIVwJOlYBceSnUg==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-heading@3.10.6':
+    resolution: {integrity: sha512-qvbPAbCVMnJJjvTmPnPTsf7RTK8QdS5joze49RlbVrF6gW5VJS9g4ZFbm6Plv4zwBnma514WNUrM/CmQnRnnZQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-horizontal-rule@3.10.6':
+    resolution: {integrity: sha512-hxSXLeZykJTkTWQxPkzfeeUmvH32PyVcclxrowLoVA9aYhsGATA+slwNFKAGbNXBveaTyz8eKHnlnRqdiR7Vug==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-image@3.10.6':
+    resolution: {integrity: sha512-L76dEnTuC/PBV7c1ed64sUvtCNbaLibSnYY5dOzK4LpEXMlGdcKTq0U2DTrVPxbUCoqi02kgfHV4Mg2+WcbrCg==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-italic@3.10.6':
+    resolution: {integrity: sha512-VNtsEfFghHouTTkNUB6Eu5nIeq+FDLpZVfXPGfpoTXPE5agw6TqqOWBUtiAdweHUGaJ5fofwlX6z5h5Rxe6rNQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-link@3.10.6':
+    resolution: {integrity: sha512-ui+YRi2WFnZkLTFX3nFA3PPuV7yA5QYpKXN3iHYf+KC5dGWYdHERnvV7ZG/R5lf8w8wbZ1w/ObTG+9Q7xtJbSA==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-list-item@3.10.6':
+    resolution: {integrity: sha512-XNXUDypZvTWbxcdkoffqBm6zE5X3kEMhYKU46hS5eiv7No+LTifMhaaupA1SCWrqJ8b9Y/6Is3UueWXORjqtZQ==}
+    peerDependencies:
+      '@tiptap/extension-list': ^3.10.6
+
+  '@tiptap/extension-list-keymap@3.10.6':
+    resolution: {integrity: sha512-8avil8s0C9EaSWNEKfHSgQd73LIKOhdPeHn8MvrLbm+4cwYWH4YOy5EDfp1NYn2VPDr9JC8oalHWCPanv7LQOQ==}
+    peerDependencies:
+      '@tiptap/extension-list': ^3.10.6
+
+  '@tiptap/extension-list@3.10.6':
+    resolution: {integrity: sha512-MYZFAK2QhLC0g37tcPVVfK9kl3ZhAVPi9An507MqVAEBr9D73MQkA59IFkYm+4gXlhIV60EtgJMpEnykcPntrw==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/extension-ordered-list@3.10.6':
+    resolution: {integrity: sha512-57BsmPupC4MTFgk1tbgWHQwctKUCIDIJx7MILsJ2zVT3MStSB1WZEfwLBaXQP5KIythZabYfY9ryXWslquFdqA==}
+    peerDependencies:
+      '@tiptap/extension-list': ^3.10.6
+
+  '@tiptap/extension-paragraph@3.10.6':
+    resolution: {integrity: sha512-NT3PUEcQhsstsHwlvgZDJrF7sRYF98LHR5W55+6eqlZ9epd0MfOmd+hCXQFUXJhYSPsaUKFJ+BfXlXfABi0ooQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-strike@3.10.6':
+    resolution: {integrity: sha512-LyUp4ldV72jIhTudRP2d/tCH3a2eENu2IKTEHAJRd5REVNxqyPUDN8a5pTSCZo1kEh6VnR24Yj71tozzRd3ANQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-text@3.10.6':
+    resolution: {integrity: sha512-LwIjXy+fyTkgjJeoRbIEz7lK095y+57wicHJJLRR1mH9TLpQMhT6Rz3Ru8La8mqnCaURbwHBFvwpDmhLvFpbQg==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extension-underline@3.10.6':
+    resolution: {integrity: sha512-hxCaE9bD4gZbv2JTwBIpsTqUrPCdL6ZwiVIkpIDT0wEK2/WlLnvm6W0wvwb5YFsxPC3FKPP1b/4vyB+7GXbgBQ==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+
+  '@tiptap/extensions@3.10.6':
+    resolution: {integrity: sha512-Me3cHhxDZ1bDgGaxXRBFVv987HwEiFmp2YNZZFvTvLgr3JqS13id6yNi+x6pLH8UtJhDD4l2OJR8cmqu1IOi+g==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+
+  '@tiptap/pm@3.10.6':
+    resolution: {integrity: sha512-/Z6kFSbgwtZyQI0WcCKlPw8BfshbEMQOU7NMuhYGxYkRc2RsYUnTgJ0Jtte7IHWIvGAGca121W3Yb4Hacj2zeA==}
+
+  '@tiptap/react@3.10.6':
+    resolution: {integrity: sha512-zR/ZLKvTSX0AtZifTrxQnmxZITm8L0GMiHgvSFkbPdsKh3sL5wDBCP/NICDWa91yLuyW2HjnsOj2uJaBspcR2w==}
+    peerDependencies:
+      '@tiptap/core': ^3.10.6
+      '@tiptap/pm': ^3.10.6
+      '@types/react': ^17.0.0 || ^18.0.0 || ^19.0.0
+      '@types/react-dom': ^17.0.0 || ^18.0.0 || ^19.0.0
+      react: ^17.0.0 || ^18.0.0 || ^19.0.0
+      react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  '@tiptap/starter-kit@3.10.6':
+    resolution: {integrity: sha512-soVGhAPDRhnnbp1UTtlTDQHoYa3sUOqZgU7M/eBURfRWd6Z/5AkT7ldx0xmpWWREuSpopHa3Nsc0ZLfrIZnxWA==}
+
   '@trpc/server@11.7.1':
     resolution: {integrity: sha512-N3U8LNLIP4g9C7LJ/sLkjuPHwqlvE3bnspzC4DEFVdvx2+usbn70P80E3wj5cjOTLhmhRiwJCSXhlB+MHfGeCw==}
     peerDependencies:
@@ -1683,6 +1864,15 @@ packages:
 
   '@types/jsonwebtoken@9.0.10':
     resolution: {integrity: sha512-asx5hIG9Qmf/1oStypjanR7iKTv0gXQ1Ov/jfrX6kS/EO0OFni8orbmGCn0672NHR3kXHwpAwR+B368ZGN/2rA==}
+
+  '@types/linkify-it@5.0.0':
+    resolution: {integrity: sha512-sVDA58zAw4eWAffKOaQH5/5j3XeayukzDk+ewSsnv3p4yJEZHCCzMDiZM8e0OUrRvmpGZ85jf4yDHkHsgBNr9Q==}
+
+  '@types/markdown-it@14.1.2':
+    resolution: {integrity: sha512-promo4eFwuiW+TfGxhi+0x3czqTYJkG8qB17ZUJiVF10Xm7NLVRSLUsfRTU/6h1e24VvRnXCx+hG7li58lkzog==}
+
+  '@types/mdurl@2.0.0':
+    resolution: {integrity: sha512-RGdgjQUZba5p6QEFAVx2OGb8rQDL/cPRG7GiedRzMcJ1tYnUANBncjbSB1NRGwbvjcPeikRABz2nshyPk1bhWg==}
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
@@ -1738,6 +1928,9 @@ packages:
   ansi-styles@6.2.3:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
+
+  argparse@2.0.1:
+    resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
 
   aria-hidden@1.2.6:
     resolution: {integrity: sha512-ik3ZgC9dY/lYVVM++OISsaYDeg1tb0VtP5uL3ouh1koGOaUMDPpbFIei4JkFimWUFPn90sbMNMXQAIVOlnYKJA==}
@@ -1898,6 +2091,9 @@ packages:
 
   countries-list@3.2.0:
     resolution: {integrity: sha512-HYHAo2fwEsG3TmbsNdVmIQPHizRlqeYMTtLEAl0IANG/3jRYX7p3NR6VapDqKP0n60TmsRy1dyRjVN5JbywDbA==}
+
+  crelt@1.0.6:
+    resolution: {integrity: sha512-VQ2MBenTq1fWZUH9DJNGti7kKv6EeAuYr3cLwxUWhIu1baTaXh4Ib5W2CqHVqib4/MqbYGJqiL3Zb8GJZr3l4g==}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -2103,6 +2299,10 @@ packages:
     resolution: {integrity: sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==}
     engines: {node: '>=18'}
     hasBin: true
+
+  escape-string-regexp@4.0.0:
+    resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
+    engines: {node: '>=10'}
 
   event-source-plus@0.1.13:
     resolution: {integrity: sha512-x9WAO+0j0avC5/1nDORwPdAM7lLwhd3E5VPT19zAdrhbBjH0LRmof5BbpBEghtS7YR2epK7dbY+BFlg1H7q+1Q==}
@@ -2357,6 +2557,12 @@ packages:
     resolution: {integrity: sha512-utfs7Pr5uJyyvDETitgsaqSyjCb2qNRAtuqUeWIAKztsOYdcACf2KtARYXg2pSvhkt+9NfoaNY7fxjl6nuMjIQ==}
     engines: {node: '>= 12.0.0'}
 
+  linkify-it@5.0.0:
+    resolution: {integrity: sha512-5aHCbzQRADcdP+ATqnDuhhJ/MRIqDkZX5pyjFHRRysS8vZ5AbqGEoFIb6pYHPZ+L/OC2Lc+xT8uHVVR5CAK/wQ==}
+
+  linkifyjs@4.3.2:
+    resolution: {integrity: sha512-NT1CJtq3hHIreOianA8aSXn6Cw0JzYOuDQbOrSPe7gqFnCpKP++MQe3ODgO3oh2GJFORkAAdqredOa60z63GbA==}
+
   lint-staged@16.2.6:
     resolution: {integrity: sha512-s1gphtDbV4bmW1eylXpVMk2u7is7YsrLl8hzrtvC70h4ByhcMLZFY01Fx05ZUDNuv1H8HO4E+e2zgejV1jVwNw==}
     engines: {node: '>=20.17'}
@@ -2420,6 +2626,10 @@ packages:
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
+  markdown-it@14.1.0:
+    resolution: {integrity: sha512-a54IwgWPaeBCAAsv13YgmALOF1elABB08FxO9i+r4VFk5Vl4pKokRPeX8u5TCgSsPi6ec1otfLjdOpVcgbpshg==}
+    hasBin: true
+
   markdown-to-jsx@7.7.17:
     resolution: {integrity: sha512-7mG/1feQ0TX5I7YyMZVDgCC/y2I3CiEhIRQIhyov9nGBP5eoVrOXXHuL5ZP8GRfxVZKRiXWJgwXkb9It+nQZfQ==}
     engines: {node: '>= 10'}
@@ -2437,6 +2647,9 @@ packages:
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
+
+  mdurl@2.0.0:
+    resolution: {integrity: sha512-Lf+9+2r+Tdp5wXDXC4PcIBjTDtq4UKjCPMQhKIuzpJNW0b96kVqSwW0bT7FhRSfmAiFYgP+SCRvdrDozfh0U5w==}
 
   micromatch@4.0.8:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
@@ -2563,6 +2776,9 @@ packages:
     resolution: {integrity: sha512-weP+BZ8MVNnlCm8c0Qdc1WSWq4Qn7I+9CJGm7Qali6g44e/PUzbjNqJX5NJ9ljlNMosfJvg1fKEGILklK9cwnw==}
     engines: {node: '>=18'}
 
+  orderedmap@2.1.1:
+    resolution: {integrity: sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g==}
+
   package-json-from-dist@1.0.1:
     resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
 
@@ -2647,6 +2863,68 @@ packages:
 
   prop-types@15.8.1:
     resolution: {integrity: sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==}
+
+  prosemirror-changeset@2.3.1:
+    resolution: {integrity: sha512-j0kORIBm8ayJNl3zQvD1TTPHJX3g042et6y/KQhZhnPrruO8exkTgG8X+NRpj7kIyMMEx74Xb3DyMIBtO0IKkQ==}
+
+  prosemirror-collab@1.3.1:
+    resolution: {integrity: sha512-4SnynYR9TTYaQVXd/ieUvsVV4PDMBzrq2xPUWutHivDuOshZXqQ5rGbZM84HEaXKbLdItse7weMGOUdDVcLKEQ==}
+
+  prosemirror-commands@1.7.1:
+    resolution: {integrity: sha512-rT7qZnQtx5c0/y/KlYaGvtG411S97UaL6gdp6RIZ23DLHanMYLyfGBV5DtSnZdthQql7W+lEVbpSfwtO8T+L2w==}
+
+  prosemirror-dropcursor@1.8.2:
+    resolution: {integrity: sha512-CCk6Gyx9+Tt2sbYk5NK0nB1ukHi2ryaRgadV/LvyNuO3ena1payM2z6Cg0vO1ebK8cxbzo41ku2DE5Axj1Zuiw==}
+
+  prosemirror-gapcursor@1.4.0:
+    resolution: {integrity: sha512-z00qvurSdCEWUIulij/isHaqu4uLS8r/Fi61IbjdIPJEonQgggbJsLnstW7Lgdk4zQ68/yr6B6bf7sJXowIgdQ==}
+
+  prosemirror-history@1.4.1:
+    resolution: {integrity: sha512-2JZD8z2JviJrboD9cPuX/Sv/1ChFng+xh2tChQ2X4bB2HeK+rra/bmJ3xGntCcjhOqIzSDG6Id7e8RJ9QPXLEQ==}
+
+  prosemirror-inputrules@1.5.1:
+    resolution: {integrity: sha512-7wj4uMjKaXWAQ1CDgxNzNtR9AlsuwzHfdFH1ygEHA2KHF2DOEaXl1CJfNPAKCg9qNEh4rum975QLaCiQPyY6Fw==}
+
+  prosemirror-keymap@1.2.3:
+    resolution: {integrity: sha512-4HucRlpiLd1IPQQXNqeo81BGtkY8Ai5smHhKW9jjPKRc2wQIxksg7Hl1tTI2IfT2B/LgX6bfYvXxEpJl7aKYKw==}
+
+  prosemirror-markdown@1.13.2:
+    resolution: {integrity: sha512-FPD9rHPdA9fqzNmIIDhhnYQ6WgNoSWX9StUZ8LEKapaXU9i6XgykaHKhp6XMyXlOWetmaFgGDS/nu/w9/vUc5g==}
+
+  prosemirror-menu@1.2.5:
+    resolution: {integrity: sha512-qwXzynnpBIeg1D7BAtjOusR+81xCp53j7iWu/IargiRZqRjGIlQuu1f3jFi+ehrHhWMLoyOQTSRx/IWZJqOYtQ==}
+
+  prosemirror-model@1.25.4:
+    resolution: {integrity: sha512-PIM7E43PBxKce8OQeezAs9j4TP+5yDpZVbuurd1h5phUxEKIu+G2a+EUZzIC5nS1mJktDJWzbqS23n1tsAf5QA==}
+
+  prosemirror-schema-basic@1.2.4:
+    resolution: {integrity: sha512-ELxP4TlX3yr2v5rM7Sb70SqStq5NvI15c0j9j/gjsrO5vaw+fnnpovCLEGIcpeGfifkuqJwl4fon6b+KdrODYQ==}
+
+  prosemirror-schema-list@1.5.1:
+    resolution: {integrity: sha512-927lFx/uwyQaGwJxLWCZRkjXG0p48KpMj6ueoYiu4JX05GGuGcgzAy62dfiV8eFZftgyBUvLx76RsMe20fJl+Q==}
+
+  prosemirror-state@1.4.4:
+    resolution: {integrity: sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw==}
+
+  prosemirror-tables@1.8.1:
+    resolution: {integrity: sha512-DAgDoUYHCcc6tOGpLVPSU1k84kCUWTWnfWX3UDy2Delv4ryH0KqTD6RBI6k4yi9j9I8gl3j8MkPpRD/vWPZbug==}
+
+  prosemirror-trailing-node@3.0.0:
+    resolution: {integrity: sha512-xiun5/3q0w5eRnGYfNlW1uU9W6x5MoFKWwq/0TIRgt09lv7Hcser2QYV8t4muXbEr+Fwo0geYn79Xs4GKywrRQ==}
+    peerDependencies:
+      prosemirror-model: ^1.22.1
+      prosemirror-state: ^1.4.2
+      prosemirror-view: ^1.33.8
+
+  prosemirror-transform@1.10.5:
+    resolution: {integrity: sha512-RPDQCxIDhIBb1o36xxwsaeAvivO8VLJcgBtzmOwQ64bMtsVFh5SSuJ6dWSxO1UsHTiTXPCgQm3PDJt7p6IOLbw==}
+
+  prosemirror-view@1.41.3:
+    resolution: {integrity: sha512-SqMiYMUQNNBP9kfPhLO8WXEk/fon47vc52FQsUiJzTBuyjKgEcoAwMyF04eQ4WZ2ArMn7+ReypYL60aKngbACQ==}
+
+  punycode.js@2.3.1:
+    resolution: {integrity: sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA==}
+    engines: {node: '>=6'}
 
   pure-rand@6.1.0:
     resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
@@ -2804,6 +3082,9 @@ packages:
 
   rfdc@1.4.1:
     resolution: {integrity: sha512-q1b3N5QkRUWUl7iyylaaj3kOpIT0N2i9MqIEQXP73GVsN9cw3fdx8X63cEmWhJGi2PPCF23Ijp7ktmd39rawIA==}
+
+  rope-sequence@1.3.4:
+    resolution: {integrity: sha512-UT5EDe2cu2E/6O4igUr5PSFs23nvvukicWHx6GnOPlHAiiYbzNuCRQCuiUdHJQcqKalLKlrYJnjY0ySGsXNQXQ==}
 
   rou3@0.5.1:
     resolution: {integrity: sha512-OXMmJ3zRk2xeXFGfA3K+EOPHC5u7RDFG7lIOx0X1pdnhUkI8MdVrbV+sNsD80ElpUZ+MRHdyxPnFthq9VHs8uQ==}
@@ -3051,6 +3332,9 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  uc.micro@2.1.0:
+    resolution: {integrity: sha512-ARDJmphmdvUk6Glw7y9DQ2bFkKBHwQHLi2lsaH6PPmz/Ka9sFOBsBluozhDltWmnv9u/cF6Rt87znRTPV+yp/A==}
+
   ufo@1.6.1:
     resolution: {integrity: sha512-9a4/uxlTWJ4+a5i0ooc1rU7C7YOw3wT+UGqdeNNHWnOF9qcMBgLRS+4IYUqbczewFx4mLEig6gawh7X6mFlEkA==}
 
@@ -3109,6 +3393,9 @@ packages:
 
   victory-vendor@37.3.6:
     resolution: {integrity: sha512-SbPDPdDBYp+5MJHhBCAyI7wKM3d5ivekigc2Dk2s7pgbZ9wIgIBYGVw4zGHBml/qTFbexrofXW6Gu4noGxrOwQ==}
+
+  w3c-keyname@2.2.8:
+    resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
 
   when-exit@2.1.5:
     resolution: {integrity: sha512-VGkKJ564kzt6Ms1dbgPP/yuIoQCrsFAnRbptpC5wOEsDaNsbCB2bnfnaA8i/vRs5tjUSEOtIuvl9/MyVsvQZCg==}
@@ -4473,6 +4760,8 @@ snapshots:
       react: 19.2.0
       react-redux: 9.2.0(@types/react@19.2.2)(react@19.2.0)(redux@5.0.1)
 
+  '@remirror/core-constants@3.0.0': {}
+
   '@selderee/plugin-htmlparser2@0.11.0':
     dependencies:
       domhandler: 5.0.3
@@ -4596,6 +4885,187 @@ snapshots:
 
   '@tanstack/table-core@8.21.3': {}
 
+  '@tiptap/core@3.10.6(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/pm': 3.10.6
+
+  '@tiptap/extension-blockquote@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-bold@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-bubble-menu@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@floating-ui/dom': 1.7.4
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+    optional: true
+
+  '@tiptap/extension-bullet-list@3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extension-list': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-code-block@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+
+  '@tiptap/extension-code@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-document@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-dropcursor@3.10.6(@tiptap/extensions@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extensions': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-floating-menu@3.10.6(@floating-ui/dom@1.7.4)(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@floating-ui/dom': 1.7.4
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+    optional: true
+
+  '@tiptap/extension-gapcursor@3.10.6(@tiptap/extensions@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extensions': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-hard-break@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-heading@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-horizontal-rule@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+
+  '@tiptap/extension-image@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-italic@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-link@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+      linkifyjs: 4.3.2
+
+  '@tiptap/extension-list-item@3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extension-list': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-list-keymap@3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extension-list': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+
+  '@tiptap/extension-ordered-list@3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/extension-list': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-paragraph@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-strike@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-text@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extension-underline@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+
+  '@tiptap/extensions@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+
+  '@tiptap/pm@3.10.6':
+    dependencies:
+      prosemirror-changeset: 2.3.1
+      prosemirror-collab: 1.3.1
+      prosemirror-commands: 1.7.1
+      prosemirror-dropcursor: 1.8.2
+      prosemirror-gapcursor: 1.4.0
+      prosemirror-history: 1.4.1
+      prosemirror-inputrules: 1.5.1
+      prosemirror-keymap: 1.2.3
+      prosemirror-markdown: 1.13.2
+      prosemirror-menu: 1.2.5
+      prosemirror-model: 1.25.4
+      prosemirror-schema-basic: 1.2.4
+      prosemirror-schema-list: 1.5.1
+      prosemirror-state: 1.4.4
+      prosemirror-tables: 1.8.1
+      prosemirror-trailing-node: 3.0.0(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.3)
+      prosemirror-transform: 1.10.5
+      prosemirror-view: 1.41.3
+
+  '@tiptap/react@3.10.6(@floating-ui/dom@1.7.4)(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)(@types/react-dom@19.2.2(@types/react@19.2.2))(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+      '@types/react': 19.2.2
+      '@types/react-dom': 19.2.2(@types/react@19.2.2)
+      '@types/use-sync-external-store': 0.0.6
+      fast-deep-equal: 3.1.3
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
+      use-sync-external-store: 1.6.0(react@19.2.0)
+    optionalDependencies:
+      '@tiptap/extension-bubble-menu': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/extension-floating-menu': 3.10.6(@floating-ui/dom@1.7.4)(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+    transitivePeerDependencies:
+      - '@floating-ui/dom'
+
+  '@tiptap/starter-kit@3.10.6':
+    dependencies:
+      '@tiptap/core': 3.10.6(@tiptap/pm@3.10.6)
+      '@tiptap/extension-blockquote': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-bold': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-bullet-list': 3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-code': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-code-block': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/extension-document': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-dropcursor': 3.10.6(@tiptap/extensions@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-gapcursor': 3.10.6(@tiptap/extensions@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-hard-break': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-heading': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-horizontal-rule': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/extension-italic': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-link': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/extension-list': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/extension-list-item': 3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-list-keymap': 3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-ordered-list': 3.10.6(@tiptap/extension-list@3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6))
+      '@tiptap/extension-paragraph': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-strike': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-text': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extension-underline': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))
+      '@tiptap/extensions': 3.10.6(@tiptap/core@3.10.6(@tiptap/pm@3.10.6))(@tiptap/pm@3.10.6)
+      '@tiptap/pm': 3.10.6
+
   '@trpc/server@11.7.1(typescript@5.9.3)':
     dependencies:
       typescript: 5.9.3
@@ -4632,6 +5102,15 @@ snapshots:
     dependencies:
       '@types/ms': 2.1.0
       '@types/node': 24.10.0
+
+  '@types/linkify-it@5.0.0': {}
+
+  '@types/markdown-it@14.1.2':
+    dependencies:
+      '@types/linkify-it': 5.0.0
+      '@types/mdurl': 2.0.0
+
+  '@types/mdurl@2.0.0': {}
 
   '@types/ms@2.1.0': {}
 
@@ -4682,6 +5161,8 @@ snapshots:
       color-convert: 2.0.1
 
   ansi-styles@6.2.3: {}
+
+  argparse@2.0.1: {}
 
   aria-hidden@1.2.6:
     dependencies:
@@ -4843,6 +5324,8 @@ snapshots:
       vary: 1.1.2
 
   countries-list@3.2.0: {}
+
+  crelt@1.0.6: {}
 
   cross-spawn@7.0.6:
     dependencies:
@@ -5042,6 +5525,8 @@ snapshots:
       '@esbuild/win32-arm64': 0.25.12
       '@esbuild/win32-ia32': 0.25.12
       '@esbuild/win32-x64': 0.25.12
+
+  escape-string-regexp@4.0.0: {}
 
   event-source-plus@0.1.13:
     dependencies:
@@ -5265,6 +5750,12 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.30.2
       lightningcss-win32-x64-msvc: 1.30.2
 
+  linkify-it@5.0.0:
+    dependencies:
+      uc.micro: 2.1.0
+
+  linkifyjs@4.3.2: {}
+
   lint-staged@16.2.6:
     dependencies:
       commander: 14.0.2
@@ -5334,6 +5825,15 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
 
+  markdown-it@14.1.0:
+    dependencies:
+      argparse: 2.0.1
+      entities: 4.5.0
+      linkify-it: 5.0.0
+      mdurl: 2.0.0
+      punycode.js: 2.3.1
+      uc.micro: 2.1.0
+
   markdown-to-jsx@7.7.17(react@19.2.0):
     optionalDependencies:
       react: 19.2.0
@@ -5341,6 +5841,8 @@ snapshots:
   marked@15.0.12: {}
 
   math-intrinsics@1.1.0: {}
+
+  mdurl@2.0.0: {}
 
   micromatch@4.0.8:
     dependencies:
@@ -5457,6 +5959,8 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.1.2
 
+  orderedmap@2.1.1: {}
+
   package-json-from-dist@1.0.1: {}
 
   parseley@0.12.1:
@@ -5546,6 +6050,111 @@ snapshots:
       loose-envify: 1.4.0
       object-assign: 4.1.1
       react-is: 16.13.1
+
+  prosemirror-changeset@2.3.1:
+    dependencies:
+      prosemirror-transform: 1.10.5
+
+  prosemirror-collab@1.3.1:
+    dependencies:
+      prosemirror-state: 1.4.4
+
+  prosemirror-commands@1.7.1:
+    dependencies:
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+
+  prosemirror-dropcursor@1.8.2:
+    dependencies:
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+      prosemirror-view: 1.41.3
+
+  prosemirror-gapcursor@1.4.0:
+    dependencies:
+      prosemirror-keymap: 1.2.3
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-view: 1.41.3
+
+  prosemirror-history@1.4.1:
+    dependencies:
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+      prosemirror-view: 1.41.3
+      rope-sequence: 1.3.4
+
+  prosemirror-inputrules@1.5.1:
+    dependencies:
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+
+  prosemirror-keymap@1.2.3:
+    dependencies:
+      prosemirror-state: 1.4.4
+      w3c-keyname: 2.2.8
+
+  prosemirror-markdown@1.13.2:
+    dependencies:
+      '@types/markdown-it': 14.1.2
+      markdown-it: 14.1.0
+      prosemirror-model: 1.25.4
+
+  prosemirror-menu@1.2.5:
+    dependencies:
+      crelt: 1.0.6
+      prosemirror-commands: 1.7.1
+      prosemirror-history: 1.4.1
+      prosemirror-state: 1.4.4
+
+  prosemirror-model@1.25.4:
+    dependencies:
+      orderedmap: 2.1.1
+
+  prosemirror-schema-basic@1.2.4:
+    dependencies:
+      prosemirror-model: 1.25.4
+
+  prosemirror-schema-list@1.5.1:
+    dependencies:
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+
+  prosemirror-state@1.4.4:
+    dependencies:
+      prosemirror-model: 1.25.4
+      prosemirror-transform: 1.10.5
+      prosemirror-view: 1.41.3
+
+  prosemirror-tables@1.8.1:
+    dependencies:
+      prosemirror-keymap: 1.2.3
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+      prosemirror-view: 1.41.3
+
+  prosemirror-trailing-node@3.0.0(prosemirror-model@1.25.4)(prosemirror-state@1.4.4)(prosemirror-view@1.41.3):
+    dependencies:
+      '@remirror/core-constants': 3.0.0
+      escape-string-regexp: 4.0.0
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-view: 1.41.3
+
+  prosemirror-transform@1.10.5:
+    dependencies:
+      prosemirror-model: 1.25.4
+
+  prosemirror-view@1.41.3:
+    dependencies:
+      prosemirror-model: 1.25.4
+      prosemirror-state: 1.4.4
+      prosemirror-transform: 1.10.5
+
+  punycode.js@2.3.1: {}
 
   pure-rand@6.1.0: {}
 
@@ -5706,6 +6315,8 @@ snapshots:
       signal-exit: 4.1.0
 
   rfdc@1.4.1: {}
+
+  rope-sequence@1.3.4: {}
 
   rou3@0.5.1: {}
 
@@ -5963,6 +6574,8 @@ snapshots:
 
   typescript@5.9.3: {}
 
+  uc.micro@2.1.0: {}
+
   ufo@1.6.1: {}
 
   uint8array-extras@1.5.0: {}
@@ -6034,6 +6647,8 @@ snapshots:
       d3-shape: 3.2.0
       d3-time: 3.1.0
       d3-timer: 3.0.1
+
+  w3c-keyname@2.2.8: {}
 
   when-exit@2.1.5: {}
 

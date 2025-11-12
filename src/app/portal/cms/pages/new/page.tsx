@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getSession } from "@/actions/get-session";
+import { PageForm } from "@/components/cms/page-form";
+import { redirectAfterLogin } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "New Page",
+  description: "Create a new page",
+};
+
+export default async function NewPagePage() {
+  const session = await getSession();
+
+  if (!session?.user) {
+    redirect(redirectAfterLogin({ callbackUrl: "/portal/cms/pages/new" }));
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="font-bold text-3xl">New Page</h1>
+      <PageForm />
+    </div>
+  );
+}
