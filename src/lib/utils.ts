@@ -134,3 +134,20 @@ export function redirectAfterLogin({
   const safeCallbackUrl = getSafeRedirectUrl(callbackUrl);
   return `/auth/signin?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`;
 }
+
+/**
+ * Parse a string or number to a number.
+ * @param {string | number} value - The value to parse.
+ * @param {Object} options - The options to use for parsing.
+ * @param {number} options.radix - The radix to use for parsing.
+ * @returns {number} The parsed number.
+ */
+export function parseNumber(
+  value: string | number,
+  options: { radix?: number } = { radix: 10 }
+): number {
+  if (typeof value === "number") {
+    return value;
+  }
+  return Number.parseInt(value, options.radix);
+}

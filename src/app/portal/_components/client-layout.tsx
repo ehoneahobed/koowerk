@@ -113,16 +113,46 @@ export function PortalClientLayout({
                         </div>
                       </CollapsibleTrigger>
                       <CollapsibleContent className="ml-7">
-                        {item.subMenu.map((subItem) => (
-                          <Link
-                            className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                            href={{ pathname: subItem.href }}
-                            key={subItem.label}
-                          >
-                            <subItem.icon className="h-4 w-4" />
-                            {subItem.label}
-                          </Link>
-                        ))}
+                        {item.subMenu.map((subItem) =>
+                          subItem.subMenu ? (
+                            <Collapsible key={subItem.label}>
+                              <CollapsibleTrigger asChild>
+                                <div className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
+                                  <div className="flex items-center gap-3">
+                                    <subItem.icon className="h-4 w-4" />
+                                    {!isCollapsed && (
+                                      <span>{subItem.label}</span>
+                                    )}
+                                  </div>
+                                  {!isCollapsed && (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </div>
+                              </CollapsibleTrigger>
+                              <CollapsibleContent className="ml-7">
+                                {subItem.subMenu.map((nestedItem) => (
+                                  <Link
+                                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                                    href={{ pathname: nestedItem.href }}
+                                    key={nestedItem.label}
+                                  >
+                                    <nestedItem.icon className="h-4 w-4" />
+                                    {nestedItem.label}
+                                  </Link>
+                                ))}
+                              </CollapsibleContent>
+                            </Collapsible>
+                          ) : (
+                            <Link
+                              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                              href={{ pathname: subItem.href }}
+                              key={subItem.label}
+                            >
+                              <subItem.icon className="h-4 w-4" />
+                              {subItem.label}
+                            </Link>
+                          )
+                        )}
                       </CollapsibleContent>
                     </Collapsible>
                   ) : (
@@ -265,16 +295,42 @@ export function PortalClientLayout({
                             <ChevronDown className="h-5 w-5" />
                           </CollapsibleTrigger>
                           <CollapsibleContent className="ml-4 grid gap-4">
-                            {item.subMenu.map((subItem) => (
-                              <Link
-                                className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                                href={{ pathname: subItem.href }}
-                                key={subItem.label}
-                              >
-                                <subItem.icon className="h-5 w-5" />
-                                {subItem.label}
-                              </Link>
-                            ))}
+                            {item.subMenu.map((subItem) =>
+                              subItem.subMenu ? (
+                                <Collapsible
+                                  className="grid gap-4"
+                                  key={subItem.label}
+                                >
+                                  <CollapsibleTrigger className="flex items-center justify-between">
+                                    <span className="font-semibold text-lg">
+                                      {subItem.label}
+                                    </span>
+                                    <ChevronDown className="h-5 w-5" />
+                                  </CollapsibleTrigger>
+                                  <CollapsibleContent className="ml-4 grid gap-4">
+                                    {subItem.subMenu.map((nestedItem) => (
+                                      <Link
+                                        className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                                        href={{ pathname: nestedItem.href }}
+                                        key={nestedItem.label}
+                                      >
+                                        <nestedItem.icon className="h-5 w-5" />
+                                        {nestedItem.label}
+                                      </Link>
+                                    ))}
+                                  </CollapsibleContent>
+                                </Collapsible>
+                              ) : (
+                                <Link
+                                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                                  href={{ pathname: subItem.href }}
+                                  key={subItem.label}
+                                >
+                                  <subItem.icon className="h-5 w-5" />
+                                  {subItem.label}
+                                </Link>
+                              )
+                            )}
                           </CollapsibleContent>
                         </Collapsible>
                       ) : (
