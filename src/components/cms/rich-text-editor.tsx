@@ -66,6 +66,7 @@ export function RichTextEditor({
       }),
     ],
     content,
+    immediatelyRender: false,
     onUpdate: ({ editor: editorProp }) => {
       onChange(editorProp.getHTML());
     },

@@ -35,7 +35,7 @@ export default async function PagesPage(props: PageProps<"/portal/cms/pages">) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-3xl">Pages</h1>
+        <h1 className="font-bold text-3xl text-foreground">Pages</h1>
         <Link href="/portal/cms/pages/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />

@@ -1,8 +1,11 @@
-pnpm test
-
 #!/bin/sh
 # Exit on any error
 set -e
+
+# Run tests if bun is available (skip if not installed)
+if command -v bun >/dev/null 2>&1; then
+  pnpm test || exit 1
+fi
 
 # Check if there are any staged files
 if [ -z "$(git diff --cached --name-only)" ]; then

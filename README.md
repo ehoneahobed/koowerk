@@ -1,6 +1,6 @@
-# Next.js Authentication System
+# Xpresaas - SaaS Boilerplate
 
-A modern authentication system built with Next.js 16, Better-Auth, Prisma, and Tanstack React Query. Features include social login (GitHub, Google), magic link authentication, and session management.
+A modern SaaS boilerplate built with Next.js 16, Better-Auth, Prisma, and Tanstack React Query. Features include social login (GitHub, Google), magic link authentication, session management, and more.
 
 ## Features
 
@@ -55,7 +55,7 @@ AUTH_GOOGLE_CLIENT_SECRET="your-google-client-secret"
 
 ```bash
 git clone <repository-url>
-cd auth-repo
+cd xpresaas
 ```
 
 2. Install dependencies

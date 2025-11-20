@@ -127,9 +127,28 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
+  birthDate: 'birthDate',
+  phoneNumber: 'phoneNumber',
+  province: 'province',
+  city: 'city',
+  address: 'address',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  twoFactorEnabled: 'twoFactorEnabled'
+  twoFactorEnabled: 'twoFactorEnabled',
+  stripeCustomerId: 'stripeCustomerId'
+};
+
+exports.Prisma.SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  stripeSubscriptionId: 'stripeSubscriptionId',
+  stripePriceId: 'stripePriceId',
+  stripeCurrentPeriodEnd: 'stripeCurrentPeriodEnd',
+  stripeCustomerId: 'stripeCustomerId',
+  status: 'status',
+  planId: 'planId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.SessionScalarFieldEnum = {
@@ -264,6 +283,47 @@ exports.Prisma.ContentTypeScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SiteSettingsScalarFieldEnum = {
+  id: 'id',
+  brandColorPrimary: 'brandColorPrimary',
+  brandColorSecondary: 'brandColorSecondary',
+  brandColorAccent: 'brandColorAccent',
+  brandColorDestructive: 'brandColorDestructive',
+  brandColorMuted: 'brandColorMuted',
+  brandColorBorder: 'brandColorBorder',
+  brandColorPrimaryDark: 'brandColorPrimaryDark',
+  brandColorSecondaryDark: 'brandColorSecondaryDark',
+  brandColorAccentDark: 'brandColorAccentDark',
+  brandColorDestructiveDark: 'brandColorDestructiveDark',
+  brandColorMutedDark: 'brandColorMutedDark',
+  brandColorBorderDark: 'brandColorBorderDark',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CommentScalarFieldEnum = {
+  id: 'id',
+  postId: 'postId',
+  authorId: 'authorId',
+  authorName: 'authorName',
+  authorEmail: 'authorEmail',
+  content: 'content',
+  status: 'status',
+  parentId: 'parentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.IntegrationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  provider: 'provider',
+  apiKey: 'apiKey',
+  enabled: 'enabled',
+  config: 'config',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -297,6 +357,7 @@ exports.Prisma.JsonNullValueFilter = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  Subscription: 'Subscription',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -308,7 +369,10 @@ exports.Prisma.ModelName = {
   Media: 'Media',
   PostTag: 'PostTag',
   PostCategory: 'PostCategory',
-  ContentType: 'ContentType'
+  ContentType: 'ContentType',
+  SiteSettings: 'SiteSettings',
+  Comment: 'Comment',
+  Integration: 'Integration'
 };
 
 /**

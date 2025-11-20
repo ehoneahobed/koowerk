@@ -1,10 +1,9 @@
-import { polarClient } from "@polar-sh/better-auth";
-import { createAuthClient } from "better-auth/client";
 import {
   lastLoginMethodClient,
   magicLinkClient,
   twoFactorClient,
 } from "better-auth/client/plugins";
+import { createAuthClient } from "better-auth/react";
 import { toast } from "sonner";
 
 const authClient = createAuthClient({
@@ -25,7 +24,6 @@ const authClient = createAuthClient({
       },
     }),
     lastLoginMethodClient(),
-    polarClient(),
   ],
   fetchOptions: {
     onError(e) {
@@ -49,6 +47,5 @@ export const {
   twoFactor,
   $fetch,
   changeEmail,
-  checkout,
-  customer,
+  useSession,
 } = authClient;

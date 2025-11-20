@@ -48,28 +48,28 @@ export default async function CMSDashboard() {
       count: postsData.pagination.total,
       icon: FileText,
       href: "/portal/cms/posts",
-      color: "text-blue-600",
+      color: "var(--theme-primary)",
     },
     {
       title: "Pages",
       count: pagesData.pagination.total,
       icon: FileText,
       href: "/portal/cms/pages",
-      color: "text-green-600",
+      color: "var(--theme-accent)",
     },
     {
       title: "Media",
       count: mediaData.pagination.total,
       icon: Image,
       href: "/portal/cms/media",
-      color: "text-purple-600",
+      color: "var(--theme-secondary)",
     },
     {
       title: "Categories",
       count: categories.length,
       icon: Folder,
       href: "/portal/cms/categories",
-      color: "text-orange-600",
+      color: "var(--theme-secondary)",
     },
     {
       title: "Tags",
@@ -83,7 +83,7 @@ export default async function CMSDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-3xl">CMS Dashboard</h1>
+        <h1 className="font-bold text-3xl text-foreground">CMS Dashboard</h1>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
@@ -93,7 +93,18 @@ export default async function CMSDashboard() {
               <CardTitle className="font-medium text-muted-foreground text-sm">
                 {stat.title}
               </CardTitle>
-              <stat.icon className={`h-4 w-4 ${stat.color}`} />
+              <stat.icon
+                className={
+                  stat.color.startsWith("var(")
+                    ? "h-4 w-4"
+                    : `h-4 w-4 ${stat.color}`
+                }
+                style={
+                  stat.color.startsWith("var(")
+                    ? { color: stat.color }
+                    : undefined
+                }
+              />
             </CardHeader>
             <CardContent>
               <div className="font-bold text-2xl">{stat.count}</div>

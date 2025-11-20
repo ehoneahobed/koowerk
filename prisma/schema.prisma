@@ -15,18 +15,44 @@ model User {
   email            String
   emailVerified    Boolean     @default(false)
   image            String?
+  birthDate        DateTime?
+  phoneNumber      String?
+  province         String?
+  city             String?
+  address          String?     @db.Text
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @default(now()) @updatedAt
   twoFactorEnabled Boolean?    @default(false)
+  stripeCustomerId String?
   sessions         Session[]
   accounts         Account[]
   twofactors       TwoFactor[]
   posts            Post[]
   pages            Page[]
   media            Media[]
+  subscriptions    Subscription[]
+  comments         Comment[]
+  integrations     Integration[]
 
   @@unique([email])
   @@map("user")
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeSubscriptionId String   @unique
+  stripePriceId        String
+  stripeCurrentPeriodEnd DateTime
+  stripeCustomerId     String
+  status               String
+  planId               String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+  @@map("subscription")
 }
 
 model Session {
@@ -102,6 +128,7 @@ model Post {
   author        User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   categories    PostCategory[]
   tags          PostTag[]
+  comments      Comment[]
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -218,4 +245,65 @@ model ContentType {
 
   @@index([name])
   @@map("contentType")
+}
+
+model SiteSettings {
+  id                      String   @id @default(cuid())
+  brandColorPrimary       String   @default("#3b82f6")
+  brandColorSecondary     String   @default("#8b5cf6")
+  brandColorAccent        String   @default("#10b981")
+  brandColorDestructive   String   @default("#ef4444")
+  brandColorMuted         String   @default("#f3f4f6")
+  brandColorBorder        String   @default("#e5e7eb")
+  brandColorPrimaryDark   String?  @default("#3b82f6")
+  brandColorSecondaryDark String?  @default("#8b5cf6")
+  brandColorAccentDark    String?  @default("#10b981")
+  brandColorDestructiveDark String? @default("#ef4444")
+  brandColorMutedDark     String?  @default("#1f2937")
+  brandColorBorderDark    String?  @default("#374151")
+  updatedAt               DateTime @updatedAt
+
+  @@map("siteSettings")
+}
+
+// Comments Model
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String?  // Nullable for anonymous comments
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String
+  authorEmail String?
+  content   String   @db.Text
+  status    String   @default("pending") // pending, approved, rejected
+  parentId  String?  // For nested replies
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("CommentReplies")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([status])
+  @@index([parentId])
+  @@map("comment")
+}
+
+// Integrations Model for third-party API keys and services
+model Integration {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider    String   // ga4, plausible, posthog, etc.
+  apiKey      String?  @db.Text // Encrypted API key or credentials
+  enabled     Boolean  @default(false)
+  config      Json?    // Additional configuration as JSON
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, provider])
+  @@index([userId])
+  @@index([provider])
+  @@map("integration")
 }

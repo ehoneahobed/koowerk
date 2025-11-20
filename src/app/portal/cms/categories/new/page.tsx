@@ -18,7 +18,7 @@ export default async function NewCategoryPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-bold text-3xl">New Category</h1>
+      <h1 className="font-bold text-3xl text-foreground">New Category</h1>
       <CategoryForm />
     </div>
   );

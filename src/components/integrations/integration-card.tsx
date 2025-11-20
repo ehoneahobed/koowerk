@@ -1,0 +1,812 @@
+"use client";
+
+import { Eye, EyeOff, Loader, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { type Integration, updateIntegration } from "@/actions/integrations";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+
+type SubscriptionField = {
+  name: string;
+  label: string;
+  type: "text" | "email" | "tel";
+  required: boolean;
+};
+
+type IntegrationCardProps = {
+  integration: Integration | null;
+  provider:
+    | "ga4"
+    | "plausible"
+    | "posthog"
+    | "convertkit"
+    | "mailchimp"
+    | "resend"
+    | "webhook";
+  title: string;
+  description: string;
+  apiKeyLabel?: string;
+  apiKeyPlaceholder?: string;
+  apiKeyHelper?: string;
+  additionalFields?: React.ReactNode;
+};
+
+const isNewsletterProvider = (p: string): boolean =>
+  ["convertkit", "mailchimp", "resend", "webhook"].includes(p);
+
+/**
+ * Gets provider-specific initial state values
+ */
+function getProviderInitialState(
+  provider: IntegrationCardProps["provider"],
+  integrationConfig: Record<string, unknown>
+) {
+  if (provider === "plausible") {
+    return { domain: (integrationConfig.domain as string) || "" };
+  }
+  if (provider === "convertkit") {
+    return {
+      formId: (integrationConfig.formId as string) || "",
+      tag: (integrationConfig.tag as string) || "",
+    };
+  }
+  if (provider === "mailchimp") {
+    return {
+      listId: (integrationConfig.listId as string) || "",
+      serverPrefix: (integrationConfig.serverPrefix as string) || "us1",
+    };
+  }
+  if (provider === "resend") {
+    return { audienceId: (integrationConfig.audienceId as string) || "" };
+  }
+  if (provider === "webhook") {
+    return { webhookUrl: (integrationConfig.webhookUrl as string) || "" };
+  }
+  return {};
+}
+
+/**
+ * Custom hook to manage integration form state
+ */
+function useIntegrationState(
+  integration: Integration | null,
+  provider: IntegrationCardProps["provider"]
+) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [apiKey, setApiKey] = useState(integration?.apiKey || "");
+  const [enabled, setEnabled] = useState(integration?.enabled ?? false);
+  const integrationConfig =
+    (integration?.config as Record<string, unknown>) || {};
+
+  const providerState = getProviderInitialState(provider, integrationConfig);
+  const [domain, setDomain] = useState(
+    "domain" in providerState ? (providerState.domain as string) : ""
+  );
+  const [formId, setFormId] = useState(
+    "formId" in providerState ? (providerState.formId as string) : ""
+  );
+  const [tag, setTag] = useState(
+    "tag" in providerState ? (providerState.tag as string) : ""
+  );
+  const [listId, setListId] = useState(
+    "listId" in providerState ? (providerState.listId as string) : ""
+  );
+  const [serverPrefix, setServerPrefix] = useState(
+    "serverPrefix" in providerState
+      ? (providerState.serverPrefix as string)
+      : "us1"
+  );
+  const [audienceId, setAudienceId] = useState(
+    "audienceId" in providerState ? (providerState.audienceId as string) : ""
+  );
+  const [webhookUrl, setWebhookUrl] = useState(
+    "webhookUrl" in providerState ? (providerState.webhookUrl as string) : ""
+  );
+
+  const initialFields: SubscriptionField[] =
+    (integrationConfig.subscriptionFields as SubscriptionField[]) || [];
+  const [subscriptionFields, setSubscriptionFields] =
+    useState<SubscriptionField[]>(initialFields);
+
+  return {
+    isSubmitting,
+    setIsSubmitting,
+    showApiKey,
+    setShowApiKey,
+    apiKey,
+    setApiKey,
+    enabled,
+    setEnabled,
+    domain,
+    setDomain,
+    formId,
+    setFormId,
+    tag,
+    setTag,
+    listId,
+    setListId,
+    serverPrefix,
+    setServerPrefix,
+    audienceId,
+    setAudienceId,
+    webhookUrl,
+    setWebhookUrl,
+    subscriptionFields,
+    setSubscriptionFields,
+  };
+}
+
+/**
+ * Renders API key input field with show/hide toggle
+ */
+function ApiKeyField({
+  provider,
+  apiKeyLabel,
+  apiKeyPlaceholder,
+  apiKeyHelper,
+  apiKey,
+  setApiKey,
+  showApiKey,
+  setShowApiKey,
+  isSubmitting,
+}: {
+  provider: string;
+  apiKeyLabel: string;
+  apiKeyPlaceholder: string;
+  apiKeyHelper?: string;
+  apiKey: string;
+  setApiKey: (value: string) => void;
+  showApiKey: boolean;
+  setShowApiKey: (value: boolean) => void;
+  isSubmitting: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={`${provider}-api-key`}>{apiKeyLabel}</Label>
+      <div className="relative">
+        <Input
+          disabled={isSubmitting}
+          id={`${provider}-api-key`}
+          onChange={(e) => setApiKey(e.target.value)}
+          placeholder={apiKeyPlaceholder}
+          type={showApiKey ? "text" : "password"}
+          value={apiKey}
+        />
+        <Button
+          className="-translate-y-1/2 absolute top-1/2 right-2"
+          onClick={(e) => {
+            e.preventDefault();
+            setShowApiKey(!showApiKey);
+          }}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          {showApiKey ? (
+            <EyeOff className="h-4 w-4" />
+          ) : (
+            <Eye className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+      {apiKeyHelper && (
+        <p className="text-muted-foreground text-xs">{apiKeyHelper}</p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Renders a single subscription field configuration item
+ */
+function SubscriptionFieldItem({
+  provider,
+  field,
+  index,
+  isSubmitting,
+  onFieldChange,
+  onRemove,
+}: {
+  provider: string;
+  field: SubscriptionField;
+  index: number;
+  isSubmitting: boolean;
+  onFieldChange: (index: number, field: Partial<SubscriptionField>) => void;
+  onRemove: (index: number) => void;
+}) {
+  return (
+    <div className="flex gap-2 rounded-md border p-2">
+      <div className="flex-1 space-y-2">
+        <Input
+          disabled={isSubmitting}
+          onChange={(e) => {
+            onFieldChange(index, { name: e.target.value });
+          }}
+          placeholder="Field name (e.g., firstName)"
+          value={field.name}
+        />
+        <Input
+          disabled={isSubmitting}
+          onChange={(e) => {
+            onFieldChange(index, { label: e.target.value });
+          }}
+          placeholder="Field label (e.g., First Name)"
+          value={field.label}
+        />
+        <div className="flex items-center gap-2">
+          <select
+            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isSubmitting}
+            onChange={(e) => {
+              onFieldChange(index, {
+                type: e.target.value as "text" | "email" | "tel",
+              });
+            }}
+            value={field.type}
+          >
+            <option value="text">Text</option>
+            <option value="email">Email</option>
+            <option value="tel">Phone</option>
+          </select>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              checked={field.required}
+              disabled={isSubmitting}
+              id={`${provider}-field-${field.name}-required`}
+              onCheckedChange={(checked) => {
+                onFieldChange(index, { required: !!checked });
+              }}
+            />
+            <Label
+              className="cursor-pointer text-xs"
+              htmlFor={`${provider}-field-${field.name}-required`}
+            >
+              Required
+            </Label>
+          </div>
+        </div>
+      </div>
+      <Button
+        onClick={(e) => {
+          e.preventDefault();
+          onRemove(index);
+        }}
+        size="icon-sm"
+        type="button"
+        variant="ghost"
+      >
+        <X className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Renders subscription fields configuration section
+ */
+function SubscriptionFieldsConfig({
+  provider,
+  subscriptionFields,
+  isSubmitting,
+  onAddField,
+  onRemoveField,
+  onFieldChange,
+}: {
+  provider: string;
+  subscriptionFields: SubscriptionField[];
+  isSubmitting: boolean;
+  onAddField: () => void;
+  onRemoveField: (index: number) => void;
+  onFieldChange: (index: number, field: Partial<SubscriptionField>) => void;
+}) {
+  return (
+    <div className="space-y-3 border-t pt-4">
+      <div className="flex items-center justify-between">
+        <Label className="font-semibold text-base">
+          Subscription Form Fields
+        </Label>
+        <Button
+          onClick={(e) => {
+            e.preventDefault();
+            onAddField();
+          }}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          <Plus className="mr-1 h-3 w-3" />
+          Add Field
+        </Button>
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Configure which fields appear on the newsletter signup form. Email is
+        always included.
+      </p>
+
+      {subscriptionFields.length === 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <Checkbox checked disabled id="email-field" />
+            <Label className="cursor-default font-normal" htmlFor="email-field">
+              Email (always required)
+            </Label>
+          </div>
+        </div>
+      )}
+
+      {subscriptionFields.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Checkbox checked disabled id="email-field" />
+            <Label className="cursor-default font-normal" htmlFor="email-field">
+              Email (always required)
+            </Label>
+          </div>
+          {subscriptionFields.map((field, index) => (
+            <SubscriptionFieldItem
+              field={field}
+              index={index}
+              isSubmitting={isSubmitting}
+              key={field.name}
+              onFieldChange={onFieldChange}
+              onRemove={onRemoveField}
+              provider={provider}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Renders provider-specific configuration fields
+ */
+function ProviderSpecificFields({
+  provider,
+  isSubmitting,
+  domain,
+  setDomain,
+  formId,
+  setFormId,
+  tag,
+  setTag,
+  listId,
+  setListId,
+  serverPrefix,
+  setServerPrefix,
+  audienceId,
+  setAudienceId,
+  webhookUrl,
+  setWebhookUrl,
+}: {
+  provider: IntegrationCardProps["provider"];
+  isSubmitting: boolean;
+  domain: string;
+  setDomain: (value: string) => void;
+  formId: string;
+  setFormId: (value: string) => void;
+  tag: string;
+  setTag: (value: string) => void;
+  listId: string;
+  setListId: (value: string) => void;
+  serverPrefix: string;
+  setServerPrefix: (value: string) => void;
+  audienceId: string;
+  setAudienceId: (value: string) => void;
+  webhookUrl: string;
+  setWebhookUrl: (value: string) => void;
+}) {
+  if (provider === "plausible") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={`${provider}-domain`}>Domain</Label>
+        <Input
+          disabled={isSubmitting}
+          id={`${provider}-domain`}
+          onChange={(e) => setDomain(e.target.value)}
+          placeholder="yourdomain.com"
+          type="text"
+          value={domain}
+        />
+        <p className="text-muted-foreground text-xs">
+          Your website domain (without protocol)
+        </p>
+      </div>
+    );
+  }
+
+  if (provider === "convertkit") {
+    return (
+      <>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-form-id`}>Form ID (optional)</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-form-id`}
+            onChange={(e) => setFormId(e.target.value)}
+            placeholder="1234567"
+            type="text"
+            value={formId}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your ConvertKit form ID (leave empty to use API key only)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-tag`}>Tag (optional)</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-tag`}
+            onChange={(e) => setTag(e.target.value)}
+            placeholder="newsletter"
+            type="text"
+            value={tag}
+          />
+          <p className="text-muted-foreground text-xs">
+            Tag to apply to new subscribers
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  if (provider === "mailchimp") {
+    return (
+      <>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-list-id`}>List ID *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-list-id`}
+            onChange={(e) => setListId(e.target.value)}
+            placeholder="abc123def456"
+            required
+            type="text"
+            value={listId}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your Mailchimp audience/list ID (required)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-server-prefix`}>Server Prefix</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-server-prefix`}
+            onChange={(e) => setServerPrefix(e.target.value)}
+            placeholder="us1"
+            type="text"
+            value={serverPrefix}
+          />
+          <p className="text-muted-foreground text-xs">
+            Mailchimp server prefix (e.g., us1, us2, eu1)
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  if (provider === "resend") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={`${provider}-audience-id`}>
+          Audience ID (optional)
+        </Label>
+        <Input
+          disabled={isSubmitting}
+          id={`${provider}-audience-id`}
+          onChange={(e) => setAudienceId(e.target.value)}
+          placeholder="abc123def456"
+          type="text"
+          value={audienceId}
+        />
+        <p className="text-muted-foreground text-xs">
+          Resend audience ID (leave empty for default)
+        </p>
+      </div>
+    );
+  }
+
+  if (provider === "webhook") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={`${provider}-webhook-url`}>Webhook URL *</Label>
+        <Input
+          disabled={isSubmitting}
+          id={`${provider}-webhook-url`}
+          onChange={(e) => setWebhookUrl(e.target.value)}
+          placeholder="https://example.com/webhook"
+          required
+          type="url"
+          value={webhookUrl}
+        />
+        <p className="text-muted-foreground text-xs">
+          URL to POST subscription data to
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export function IntegrationCard({
+  integration,
+  provider,
+  title,
+  description,
+  apiKeyLabel = "API Key",
+  apiKeyPlaceholder = "Enter your API key",
+  apiKeyHelper,
+  additionalFields,
+}: IntegrationCardProps) {
+  const {
+    isSubmitting,
+    setIsSubmitting,
+    showApiKey,
+    setShowApiKey,
+    apiKey,
+    setApiKey,
+    enabled,
+    setEnabled,
+    domain,
+    setDomain,
+    formId,
+    setFormId,
+    tag,
+    setTag,
+    listId,
+    setListId,
+    serverPrefix,
+    setServerPrefix,
+    audienceId,
+    setAudienceId,
+    webhookUrl,
+    setWebhookUrl,
+    subscriptionFields,
+    setSubscriptionFields,
+  } = useIntegrationState(integration, provider);
+
+  const integrationConfig =
+    (integration?.config as Record<string, unknown>) || {};
+
+  function handleAddField() {
+    setSubscriptionFields([
+      ...subscriptionFields,
+      {
+        name: `field_${subscriptionFields.length + 1}`,
+        label: "Field Label",
+        type: "text",
+        required: false,
+      },
+    ]);
+  }
+
+  function handleRemoveField(index: number) {
+    setSubscriptionFields(subscriptionFields.filter((_, i) => i !== index));
+  }
+
+  function handleFieldChange(index: number, field: Partial<SubscriptionField>) {
+    const updated = [...subscriptionFields];
+    updated[index] = { ...updated[index], ...field };
+    setSubscriptionFields(updated);
+  }
+
+  // Build ConvertKit configuration
+  function buildConvertKitConfig(): Record<string, unknown> {
+    const providerConfig: Record<string, unknown> = {
+      ...(formId && { formId }),
+      ...(tag && { tag }),
+    };
+    if (subscriptionFields.length > 0) {
+      providerConfig.subscriptionFields = subscriptionFields;
+    }
+    return providerConfig;
+  }
+
+  // Build Mailchimp configuration
+  function buildMailchimpConfig(): Record<string, unknown> {
+    const providerConfig: Record<string, unknown> = {
+      listId: listId || undefined,
+      serverPrefix: serverPrefix || "us1",
+    };
+    if (subscriptionFields.length > 0) {
+      providerConfig.subscriptionFields = subscriptionFields;
+    }
+    return providerConfig;
+  }
+
+  // Build Resend configuration
+  function buildResendConfig(): Record<string, unknown> {
+    const providerConfig: Record<string, unknown> = {
+      ...(audienceId && { audienceId }),
+    };
+    if (subscriptionFields.length > 0) {
+      providerConfig.subscriptionFields = subscriptionFields;
+    }
+    return providerConfig;
+  }
+
+  // Build Webhook configuration
+  function buildWebhookConfig(): Record<string, unknown> {
+    const providerConfig: Record<string, unknown> = {
+      webhookUrl: webhookUrl || undefined,
+    };
+    if (subscriptionFields.length > 0) {
+      providerConfig.subscriptionFields = subscriptionFields;
+    }
+    return providerConfig;
+  }
+
+  // Build provider-specific configuration
+  function buildProviderConfig(): Record<string, unknown> {
+    if (provider === "plausible") {
+      return domain ? { domain } : {};
+    }
+
+    if (provider === "convertkit") {
+      return buildConvertKitConfig();
+    }
+
+    if (provider === "mailchimp") {
+      return buildMailchimpConfig();
+    }
+
+    if (provider === "resend") {
+      return buildResendConfig();
+    }
+
+    if (provider === "webhook") {
+      return buildWebhookConfig();
+    }
+
+    return {};
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    try {
+      const newConfig = buildProviderConfig();
+
+      // Preserve existing config for other fields
+      const existingConfig = integrationConfig;
+      const mergedConfig = { ...existingConfig, ...newConfig };
+
+      const result = await updateIntegration({
+        provider,
+        apiKey: apiKey.trim() || undefined,
+        enabled,
+        config: Object.keys(mergedConfig).length > 0 ? mergedConfig : undefined,
+      });
+
+      if (result.success) {
+        toast.success(`${title} integration updated successfully`);
+      } else {
+        toast.error(result.error ?? "Failed to update integration");
+      }
+    } catch (error) {
+      console.error("Error updating integration:", error);
+      toast.error("An error occurred while updating the integration");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const isEnabled = enabled;
+
+  return (
+    <Card
+      className={cn(
+        "hover-lift",
+        isEnabled && "border-2 border-primary shadow-medium"
+      )}
+    >
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </div>
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                "rounded-full px-2 py-1 text-xs",
+                isEnabled
+                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                  : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+              )}
+            >
+              {isEnabled ? "Enabled" : "Disabled"}
+            </span>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div className="flex items-center gap-2">
+            <input
+              checked={enabled}
+              className="h-4 w-4 rounded border-gray-300"
+              id={`${provider}-enabled`}
+              onChange={(e) => setEnabled(e.target.checked)}
+              type="checkbox"
+            />
+            <Label
+              className="cursor-pointer font-normal"
+              htmlFor={`${provider}-enabled`}
+            >
+              Enable {title}
+            </Label>
+          </div>
+
+          {provider !== "plausible" && (
+            <ApiKeyField
+              apiKey={apiKey}
+              apiKeyHelper={apiKeyHelper}
+              apiKeyLabel={apiKeyLabel}
+              apiKeyPlaceholder={apiKeyPlaceholder}
+              isSubmitting={isSubmitting}
+              provider={provider}
+              setApiKey={setApiKey}
+              setShowApiKey={setShowApiKey}
+              showApiKey={showApiKey}
+            />
+          )}
+
+          <ProviderSpecificFields
+            audienceId={audienceId}
+            domain={domain}
+            formId={formId}
+            isSubmitting={isSubmitting}
+            listId={listId}
+            provider={provider}
+            serverPrefix={serverPrefix}
+            setAudienceId={setAudienceId}
+            setDomain={setDomain}
+            setFormId={setFormId}
+            setListId={setListId}
+            setServerPrefix={setServerPrefix}
+            setTag={setTag}
+            setWebhookUrl={setWebhookUrl}
+            tag={tag}
+            webhookUrl={webhookUrl}
+          />
+
+          {/* Subscription fields configuration for newsletter providers */}
+          {isNewsletterProvider(provider) && (
+            <SubscriptionFieldsConfig
+              isSubmitting={isSubmitting}
+              onAddField={handleAddField}
+              onFieldChange={handleFieldChange}
+              onRemoveField={handleRemoveField}
+              provider={provider}
+              subscriptionFields={subscriptionFields}
+            />
+          )}
+
+          {additionalFields}
+
+          <Button disabled={isSubmitting} type="submit">
+            {isSubmitting && <Loader className="mr-2" />}
+            Save Settings
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

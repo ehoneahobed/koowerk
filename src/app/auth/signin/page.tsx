@@ -23,7 +23,7 @@ export default async function SignInPage(props: PageProps<"/auth/signin">) {
   }
 
   return (
-    <div className="flex flex-col space-y-4">
+    <div className="mx-auto flex w-full max-w-sm flex-col space-y-4">
       <div className="text-center">
         <h1 className="font-semibold text-2xl tracking-tight">Welcome back</h1>
         <p className="text-muted-foreground text-sm">
@@ -38,9 +38,9 @@ export default async function SignInPage(props: PageProps<"/auth/signin">) {
       {showCredentials && showSocialOrEmail && (
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t" />
+            <span className="w-full border-t" />
           </div>
-          <div className="relative flex justify-center text-sm">
+          <div className="relative flex justify-center text-xs uppercase">
             <span className="bg-background px-2 text-muted-foreground">
               Or continue with
             </span>
@@ -53,15 +53,15 @@ export default async function SignInPage(props: PageProps<"/auth/signin">) {
       )}
 
       {showCredentials && (
-        <p className="px-8 text-center text-muted-foreground text-sm">
+        <div className="text-center text-muted-foreground text-sm">
           Don&apos;t have an account?{" "}
           <Link
-            className="underline underline-offset-4 hover:text-primary"
+            className="font-medium text-primary underline-offset-4 hover:underline"
             href="/auth/signup"
           >
             Sign up
           </Link>
-        </p>
+        </div>
       )}
     </div>
   );

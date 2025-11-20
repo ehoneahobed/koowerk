@@ -24,10 +24,9 @@ export async function getCurrentUser(): Promise<Omit<User, "password"> | null> {
       return null;
     }
 
-    // exclude password
-    const { password: _password, ...userWithoutPassword } = user;
-
-    return userWithoutPassword;
+    // Password is not included in the User type from Prisma
+    // Return user as-is since the return type already excludes password
+    return user;
   } catch (error) {
     console.error("Error getting current user:", error);
     return null;

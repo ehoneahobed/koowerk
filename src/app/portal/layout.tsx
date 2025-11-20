@@ -1,9 +1,11 @@
+import { getSession } from "@/actions/get-session";
 import { PortalClientLayout } from "./_components/client-layout";
 
-export default function PortalLayout({
+export default async function PortalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PortalClientLayout>{children}</PortalClientLayout>;
+  const session = await getSession();
+  return <PortalClientLayout session={session}>{children}</PortalClientLayout>;
 }

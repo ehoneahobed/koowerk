@@ -3,55 +3,321 @@
 import {
   Bell,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   LogOut,
+  Menu,
   Package2,
-  PanelLeft,
-  Settings,
-  User as UserIcon,
+  Search,
 } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { getSession } from "@/actions/get-session";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useSession } from "@/hooks/use-session";
+import { Input } from "@/components/ui/input";
 import { signOut } from "@/lib/auth-client";
-import { menuItems } from "@/lib/menu-data";
+import { type MenuItem, menuItems } from "@/lib/menu-data";
 import { cn } from "@/lib/utils";
+
+type Session = Awaited<ReturnType<typeof getSession>>;
+
+/**
+ * Renders a simple menu link item
+ */
+function MenuLinkItem({
+  item,
+  isActive,
+  isSidebarCollapsed,
+  iconSize = "h-5 w-5",
+}: {
+  item: MenuItem;
+  isActive: boolean;
+  isSidebarCollapsed: boolean;
+  iconSize?: string;
+}) {
+  return (
+    <Link
+      className={cn(
+        "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+        isActive
+          ? "font-medium text-sidebar-foreground"
+          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+      )}
+      data-active={isActive}
+      href={(item.href || "#") as Route}
+      style={undefined}
+    >
+      {isActive && (
+        <div
+          className="absolute top-0 bottom-0 left-0 w-1 rounded-r"
+          style={{ backgroundColor: "var(--theme-secondary)" }}
+        />
+      )}
+      <item.icon className={cn(iconSize, "flex-shrink-0")} />
+      {!isSidebarCollapsed && <span>{item.label}</span>}
+    </Link>
+  );
+}
+
+/**
+ * Renders a nested menu item (third level)
+ */
+function NestedMenuItem({
+  item,
+  pathname,
+  isSidebarCollapsed,
+}: {
+  item: MenuItem;
+  pathname: string;
+  isSidebarCollapsed: boolean;
+}) {
+  const isActive = pathname === item.href;
+  return (
+    <li>
+      <Link
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+          isActive
+            ? "font-medium text-sidebar-foreground"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        )}
+        data-active={isActive}
+        href={(item.href || "#") as Route}
+        style={undefined}
+      >
+        <item.icon className="h-3 w-3 flex-shrink-0" />
+        {!isSidebarCollapsed && <span>{item.label}</span>}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Renders a submenu item (second level)
+ */
+function SubMenuItem({
+  item,
+  pathname,
+  expandedMenus,
+  isSidebarCollapsed,
+  isAnyChildActive,
+  toggleMenu,
+}: {
+  item: MenuItem;
+  pathname: string;
+  expandedMenus: Record<string, boolean>;
+  isSidebarCollapsed: boolean;
+  isAnyChildActive: (item: MenuItem) => boolean;
+  toggleMenu: (label: string) => void;
+}) {
+  const isSubActive = pathname === item.href;
+  const hasNestedSubMenu = item.subMenu && item.subMenu.length > 0;
+  const isNestedExpanded = expandedMenus[item.label] ?? false;
+  const isNestedSubMenuActive = hasNestedSubMenu && isAnyChildActive(item);
+
+  if (hasNestedSubMenu) {
+    return (
+      <li>
+        <button
+          className={cn(
+            "relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+            isNestedSubMenuActive
+              ? "font-medium text-sidebar-foreground"
+              : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          )}
+          data-active={isNestedSubMenuActive}
+          onClick={() => toggleMenu(item.label)}
+          style={undefined}
+          type="button"
+        >
+          {isNestedSubMenuActive && (
+            <div
+              className="absolute top-0 bottom-0 left-0 w-1 rounded-r"
+              style={{ backgroundColor: "var(--theme-secondary)" }}
+            />
+          )}
+          <item.icon className="h-4 w-4 flex-shrink-0" />
+          {!isSidebarCollapsed && (
+            <>
+              <span className="flex-1 text-left">{item.label}</span>
+              {isNestedExpanded ? (
+                <ChevronDown className="h-3 w-3" />
+              ) : (
+                <ChevronRight className="h-3 w-3" />
+              )}
+            </>
+          )}
+        </button>
+        {isNestedExpanded && !isSidebarCollapsed && (
+          <ul className="mt-1 ml-4 space-y-1 border-gray-100 border-l-2 pl-4 dark:border-gray-700">
+            {item.subMenu?.map((nestedItem) => (
+              <NestedMenuItem
+                isSidebarCollapsed={isSidebarCollapsed}
+                item={nestedItem}
+                key={nestedItem.label}
+                pathname={pathname}
+              />
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <Link
+        className={cn(
+          "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+          isSubActive
+            ? "font-medium text-sidebar-foreground"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        )}
+        data-active={isSubActive}
+        href={(item.href || "#") as Route}
+        style={undefined}
+      >
+        {isSubActive && (
+          <div
+            className="absolute top-0 bottom-0 left-0 w-1 rounded-r"
+            style={{ backgroundColor: "var(--theme-secondary)" }}
+          />
+        )}
+        <item.icon className="h-4 w-4 flex-shrink-0" />
+        {!isSidebarCollapsed && <span>{item.label}</span>}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Renders a menu item with optional submenu
+ */
+function MenuItemWithSubmenu({
+  item,
+  pathname,
+  expandedMenus,
+  isSidebarCollapsed,
+  isAnyChildActive,
+  toggleMenu,
+}: {
+  item: MenuItem;
+  pathname: string;
+  expandedMenus: Record<string, boolean>;
+  isSidebarCollapsed: boolean;
+  isAnyChildActive: (item: MenuItem) => boolean;
+  toggleMenu: (label: string) => void;
+}) {
+  const isActive = pathname === item.href;
+  const hasSubMenu = item.subMenu && item.subMenu.length > 0;
+  const isExpanded = expandedMenus[item.label] ?? false;
+  const isSubMenuActive = hasSubMenu && isAnyChildActive(item);
+
+  if (!hasSubMenu) {
+    return (
+      <li>
+        <MenuLinkItem
+          isActive={isActive}
+          isSidebarCollapsed={isSidebarCollapsed}
+          item={item}
+        />
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <button
+        className={cn(
+          "relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+          isSubMenuActive
+            ? "font-medium text-sidebar-foreground"
+            : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        )}
+        data-active={isSubMenuActive}
+        onClick={() => toggleMenu(item.label)}
+        style={undefined}
+        type="button"
+      >
+        {isSubMenuActive && (
+          <div
+            className="absolute top-0 bottom-0 left-0 w-1 rounded-r"
+            style={{ backgroundColor: "var(--theme-secondary)" }}
+          />
+        )}
+        <item.icon className="h-5 w-5 flex-shrink-0" />
+        {!isSidebarCollapsed && (
+          <>
+            <span className="flex-1 text-left">{item.label}</span>
+            {isExpanded ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </>
+        )}
+      </button>
+      {isExpanded && !isSidebarCollapsed && (
+        <ul className="mt-1 ml-4 space-y-1 border-gray-100 border-l-2 pl-4 dark:border-gray-700">
+          {item.subMenu?.map((subItem) => (
+            <SubMenuItem
+              expandedMenus={expandedMenus}
+              isAnyChildActive={isAnyChildActive}
+              isSidebarCollapsed={isSidebarCollapsed}
+              item={subItem}
+              key={subItem.label}
+              pathname={pathname}
+              toggleMenu={toggleMenu}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
 
 export function PortalClientLayout({
   children,
+  session,
 }: {
   children: React.ReactNode;
+  session: Session;
 }) {
-  const { user } = useSession();
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
   const router = useRouter();
+  const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  // Helper function to check if any child (including nested) is active
+  const isAnyChildActive = useCallback(
+    (item: MenuItem): boolean => {
+      if (!item.subMenu) {
+        return false;
+      }
+      return item.subMenu.some((subItem) => {
+        if (subItem.href === pathname) {
+          return true;
+        }
+        if (subItem.subMenu) {
+          return isAnyChildActive(subItem);
+        }
+        return false;
+      });
+    },
+    [pathname]
+  );
+
+  const toggleMenu = (label: string) => {
+    setExpandedMenus((prev) => ({
+      ...prev,
+      [label]: !prev[label],
+    }));
+  };
 
   const getInitials = (name?: string | null) => {
     if (!name) {
@@ -63,345 +329,281 @@ export function PortalClientLayout({
       .join("");
   };
 
-  const getPageTitle = () => {
-    const item = menuItems.find((menuItem) => {
-      if (menuItem.href === pathname) {
-        return menuItem;
-      }
-      if (menuItem.subMenu) {
-        return menuItem.subMenu.find((subItem) => subItem.href === pathname);
-      }
-      return null;
-    }) ?? { label: "Dashboard" };
+  // Group menu items by category (memoized to prevent unnecessary re-renders)
+  const generalItems = useMemo(
+    () => menuItems.filter((item) => item.category === "general"),
+    []
+  );
+  const cmsItems = useMemo(
+    () => menuItems.filter((item) => item.category === "cms"),
+    []
+  );
+  const otherItems = useMemo(
+    () => menuItems.filter((item) => item.category === "other"),
+    []
+  );
 
-    return item?.label;
-  };
+  // Helper to check if a single item should be expanded
+  const shouldExpandItem = useCallback(
+    (item: MenuItem): boolean => {
+      if (!item.subMenu) {
+        return false;
+      }
+      return isAnyChildActive(item);
+    },
+    [isAnyChildActive]
+  );
+
+  // Helper to check nested sub-items
+  const checkNestedItems = useCallback(
+    (subItems: MenuItem[]): Record<string, boolean> => {
+      const expanded: Record<string, boolean> = {};
+      for (const subItem of subItems) {
+        if (subItem.subMenu && isAnyChildActive(subItem)) {
+          expanded[subItem.label] = true;
+        }
+      }
+      return expanded;
+    },
+    [isAnyChildActive]
+  );
+
+  // Auto-expand parent menus when child items are active
+  useEffect(() => {
+    const checkAndExpand = (items: MenuItem[]) => {
+      const expanded: Record<string, boolean> = {};
+      for (const item of items) {
+        if (item.subMenu) {
+          if (shouldExpandItem(item)) {
+            expanded[item.label] = true;
+          }
+          // Check nested items too
+          const nestedExpanded = checkNestedItems(item.subMenu);
+          Object.assign(expanded, nestedExpanded);
+        }
+      }
+      return expanded;
+    };
+
+    const initialExpanded = {
+      ...checkAndExpand(generalItems),
+      ...checkAndExpand(cmsItems),
+      ...checkAndExpand(otherItems),
+    };
+
+    // Only update state if there are actual changes to avoid infinite loops
+    setExpandedMenus((prev) => {
+      // Check if any of the initial expanded values differ from current state
+      const hasChanges = Object.keys(initialExpanded).some(
+        (key) => initialExpanded[key] !== prev[key]
+      );
+
+      // If no changes, return previous state to prevent re-render
+      if (!hasChanges) {
+        return prev;
+      }
+
+      // Merge with existing state to preserve manually toggled menus
+      return { ...prev, ...initialExpanded };
+    });
+  }, [generalItems, cmsItems, otherItems, shouldExpandItem, checkNestedItems]);
 
   return (
-    <TooltipProvider>
-      <div className="flex min-h-screen w-full flex-col bg-muted/40">
-        <aside
-          className={cn(
-            "fixed inset-y-0 left-0 z-10 hidden flex-col border-r bg-background transition-all duration-300 sm:flex",
-            isCollapsed ? "w-14" : "w-64"
-          )}
-        >
-          <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link
-              className="flex items-center gap-2 font-semibold"
-              href="/portal"
-            >
-              <Package2 className="h-6 w-6" />
-              <span className={cn(isCollapsed && "hidden")}>
-                Auth Boilerplate
+    <div className="flex min-h-screen w-full bg-background">
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-10 flex flex-col border-sidebar-border border-r bg-sidebar transition-all duration-300",
+          isSidebarCollapsed ? "w-16" : "w-64"
+        )}
+      >
+        {/* Logo */}
+        <div className="flex h-16 flex-shrink-0 items-center gap-2 border-sidebar-border border-b px-6">
+          <div className="flex items-center gap-2">
+            <Package2
+              className="h-6 w-6 flex-shrink-0"
+              style={{ color: "var(--theme-primary)" }}
+            />
+            {!isSidebarCollapsed && (
+              <span
+                className="font-bold text-lg"
+                style={{ color: "var(--theme-primary)" }}
+              >
+                Xpresaas
               </span>
-            </Link>
+            )}
           </div>
-          <nav className="flex-1 overflow-auto py-2">
-            <ul className="grid items-start px-2 font-medium text-sm lg:px-4">
-              {menuItems.map((item) => (
-                <li key={item.label}>
-                  {item.subMenu ? (
-                    <Collapsible>
-                      <CollapsibleTrigger asChild>
-                        <div className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
-                          <div className="flex items-center gap-3">
-                            <item.icon className="h-4 w-4" />
-                            {!isCollapsed && <span>{item.label}</span>}
-                          </div>
-                          {!isCollapsed && <ChevronDown className="h-4 w-4" />}
-                        </div>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="ml-7">
-                        {item.subMenu.map((subItem) =>
-                          subItem.subMenu ? (
-                            <Collapsible key={subItem.label}>
-                              <CollapsibleTrigger asChild>
-                                <div className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
-                                  <div className="flex items-center gap-3">
-                                    <subItem.icon className="h-4 w-4" />
-                                    {!isCollapsed && (
-                                      <span>{subItem.label}</span>
-                                    )}
-                                  </div>
-                                  {!isCollapsed && (
-                                    <ChevronDown className="h-4 w-4" />
-                                  )}
-                                </div>
-                              </CollapsibleTrigger>
-                              <CollapsibleContent className="ml-7">
-                                {subItem.subMenu.map((nestedItem) => (
-                                  <Link
-                                    className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                                    href={{ pathname: nestedItem.href }}
-                                    key={nestedItem.label}
-                                  >
-                                    <nestedItem.icon className="h-4 w-4" />
-                                    {nestedItem.label}
-                                  </Link>
-                                ))}
-                              </CollapsibleContent>
-                            </Collapsible>
-                          ) : (
-                            <Link
-                              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                              href={{ pathname: subItem.href }}
-                              key={subItem.label}
-                            >
-                              <subItem.icon className="h-4 w-4" />
-                              {subItem.label}
-                            </Link>
-                          )
-                        )}
-                      </CollapsibleContent>
-                    </Collapsible>
-                  ) : (
-                    <Fragment key={item.label}>
-                      {isCollapsed ? (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Link
-                              className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                              href={{ pathname: item.href || "#" }}
-                            >
-                              <item.icon className="h-4 w-4" />
-                              <span className="sr-only">{item.label}</span>
-                            </Link>
-                          </TooltipTrigger>
-                          <TooltipContent side="right">
-                            {item.label}
-                          </TooltipContent>
-                        </Tooltip>
-                      ) : (
-                        <Link
-                          className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
-                          href={{ pathname: item.href || "#" }}
-                        >
-                          <item.icon className="h-4 w-4" />
-                          {item.label}
-                        </Link>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
+          {/* General Section */}
+          <div>
+            {!isSidebarCollapsed && (
+              <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
+                General
+              </h3>
+            )}
+            <ul className="space-y-1">
+              {generalItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <li key={item.label}>
+                    <Link
+                      className={cn(
+                        "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                        isActive
+                          ? "font-medium text-sidebar-foreground"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                       )}
-                    </Fragment>
-                  )}
-                </li>
+                      data-active={isActive}
+                      href={(item.href || "#") as Route}
+                      style={undefined}
+                    >
+                      {isActive && (
+                        <div
+                          className="absolute top-0 bottom-0 left-0 w-1 rounded-r"
+                          style={{ backgroundColor: "var(--theme-secondary)" }}
+                        />
+                      )}
+                      <item.icon className="h-5 w-5 flex-shrink-0" />
+                      {!isSidebarCollapsed && <span>{item.label}</span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* CMS Section */}
+          <div>
+            {!isSidebarCollapsed && (
+              <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
+                CMS
+              </h3>
+            )}
+            <ul className="space-y-1">
+              {cmsItems.map((item) => (
+                <MenuItemWithSubmenu
+                  expandedMenus={expandedMenus}
+                  isAnyChildActive={isAnyChildActive}
+                  isSidebarCollapsed={isSidebarCollapsed}
+                  item={item}
+                  key={item.label}
+                  pathname={pathname}
+                  toggleMenu={toggleMenu}
+                />
               ))}
             </ul>
-          </nav>
-          <nav className="mt-auto border-t p-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  className="w-full justify-start gap-2 p-2"
-                  variant="ghost"
-                >
-                  <Avatar className="h-8 w-8">
-                    <AvatarImage
-                      alt={user?.name || "User"}
-                      src={user?.image || ""}
-                    />
-                    <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
-                  </Avatar>
-                  <div
-                    className={cn(
-                      "flex flex-col items-start",
-                      isCollapsed && "hidden"
-                    )}
-                  >
-                    <p className="font-medium text-sm leading-none">
-                      {user?.name}
-                    </p>
-                    <p className="text-muted-foreground text-xs leading-none">
-                      {user?.email}
-                    </p>
-                  </div>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56" forceMount>
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="font-medium text-sm leading-none">
-                      {user?.name}
-                    </p>
-                    <p className="text-muted-foreground text-xs leading-none">
-                      {user?.email}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <UserIcon className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Settings className="mr-2 h-4 w-4" />
-                    <span>Settings</span>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <div className="p-2">
-                  <ThemeToggle />
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={async () => {
-                    await signOut({
-                      fetchOptions: {
-                        onSuccess: () => {
-                          router.push(`/auth/signin?callbackUrl=${pathname}`);
-                        },
-                      },
-                    });
-                  }}
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </nav>
-        </aside>
-        <div
-          className={cn(
-            "flex flex-col transition-all duration-300 sm:gap-4 sm:py-4",
-            isCollapsed ? "sm:pl-14" : "sm:pl-64"
-          )}
-        >
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button className="sm:hidden" size="icon" variant="outline">
-                  <PanelLeft className="h-5 w-5" />
-                  <span className="sr-only">Toggle Menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="sm:max-w-xs" side="left">
-                <nav className="grid gap-6 font-medium text-lg">
-                  <Link
-                    className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary font-semibold text-lg text-primary-foreground md:text-base"
-                    href="#"
-                  >
-                    <Package2 className="h-5 w-5 transition-all group-hover:scale-110" />
-                    <span className="sr-only">Auth Boilerplate</span>
-                  </Link>
-                  {menuItems.map((item) => (
-                    <Fragment key={item.label}>
-                      {item.subMenu ? (
-                        <Collapsible className="grid gap-4">
-                          <CollapsibleTrigger className="flex items-center justify-between">
-                            <span className="font-semibold text-lg">
-                              {item.label}
-                            </span>
-                            <ChevronDown className="h-5 w-5" />
-                          </CollapsibleTrigger>
-                          <CollapsibleContent className="ml-4 grid gap-4">
-                            {item.subMenu.map((subItem) =>
-                              subItem.subMenu ? (
-                                <Collapsible
-                                  className="grid gap-4"
-                                  key={subItem.label}
-                                >
-                                  <CollapsibleTrigger className="flex items-center justify-between">
-                                    <span className="font-semibold text-lg">
-                                      {subItem.label}
-                                    </span>
-                                    <ChevronDown className="h-5 w-5" />
-                                  </CollapsibleTrigger>
-                                  <CollapsibleContent className="ml-4 grid gap-4">
-                                    {subItem.subMenu.map((nestedItem) => (
-                                      <Link
-                                        className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                                        href={{ pathname: nestedItem.href }}
-                                        key={nestedItem.label}
-                                      >
-                                        <nestedItem.icon className="h-5 w-5" />
-                                        {nestedItem.label}
-                                      </Link>
-                                    ))}
-                                  </CollapsibleContent>
-                                </Collapsible>
-                              ) : (
-                                <Link
-                                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                                  href={{ pathname: subItem.href }}
-                                  key={subItem.label}
-                                >
-                                  <subItem.icon className="h-5 w-5" />
-                                  {subItem.label}
-                                </Link>
-                              )
-                            )}
-                          </CollapsibleContent>
-                        </Collapsible>
-                      ) : (
-                        <Link
-                          className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                          href={{ pathname: item.href || "#" }}
-                        >
-                          <item.icon className="h-5 w-5" />
-                          {item.label}
-                        </Link>
-                      )}
-                    </Fragment>
-                  ))}
-                </nav>
-              </SheetContent>
-            </Sheet>
-            <Button
-              className="hidden sm:inline-flex"
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              size="icon"
-              variant="outline"
-            >
-              {isCollapsed ? (
-                <ChevronRight className="h-5 w-5" />
-              ) : (
-                <ChevronLeft className="h-5 w-5" />
-              )}
-              <span className="sr-only">Toggle Sidebar</span>
-            </Button>
-            <h1 className="font-semibold text-lg">{getPageTitle()}</h1>
-            <div className="relative ml-auto flex-1 md:grow-0" />
-            <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button className="relative" size="icon" variant="outline">
-                  <Bell className="h-5 w-5" />
-                  <span className="sr-only">Notifications</span>
-                  <span className="-top-1 -right-1 absolute h-3 w-3 rounded-full border-2 border-background bg-red-500" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <div className="flex flex-col">
-                    <p className="font-semibold">New user registered</p>
-                    <p className="text-muted-foreground text-xs">
-                      A new user has signed up.
-                    </p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <div className="flex flex-col">
-                    <p className="font-semibold">Password changed</p>
-                    <p className="text-muted-foreground text-xs">
-                      Your password was recently changed.
-                    </p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-center text-primary">
-                  View all notifications
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </header>
-          <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
-            {children}
-          </main>
+          </div>
+
+          {/* Other Section */}
+          <div>
+            {!isSidebarCollapsed && (
+              <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
+                Other
+              </h3>
+            )}
+            <ul className="space-y-1">
+              {otherItems.map((item) => (
+                <MenuItemWithSubmenu
+                  expandedMenus={expandedMenus}
+                  isAnyChildActive={isAnyChildActive}
+                  isSidebarCollapsed={isSidebarCollapsed}
+                  item={item}
+                  key={item.label}
+                  pathname={pathname}
+                  toggleMenu={toggleMenu}
+                />
+              ))}
+            </ul>
+          </div>
+        </nav>
+
+        {/* Log Out */}
+        <div className="flex-shrink-0 border-sidebar-border border-t bg-sidebar p-4">
+          <button
+            className={cn(
+              "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sidebar-foreground/70 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+              isSidebarCollapsed && "justify-center"
+            )}
+            onClick={async () => {
+              await signOut({
+                fetchOptions: {
+                  onSuccess: () => {
+                    router.push(`/auth/signin?callbackUrl=${pathname}`);
+                  },
+                },
+              });
+            }}
+            type="button"
+          >
+            <LogOut className="h-5 w-5 flex-shrink-0" />
+            {!isSidebarCollapsed && <span>Log Out</span>}
+          </button>
         </div>
+      </aside>
+
+      {/* Main Content */}
+      <div
+        className={cn(
+          "flex flex-1 flex-col transition-all duration-300",
+          isSidebarCollapsed ? "pl-16" : "pl-64"
+        )}
+      >
+        {/* Header */}
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-border border-b bg-background px-6">
+          {/* Sidebar Toggle */}
+          <Button
+            className="h-9 w-9"
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            size="icon"
+            variant="ghost"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          {/* Search Bar */}
+          <div className="relative max-w-md flex-1">
+            <Search className="-translate-y-1/2 absolute top-1/2 left-3 h-4 w-4 text-muted-foreground" />
+            <Input
+              className="w-full rounded-lg border-border bg-input pr-4 pl-10 text-foreground focus:bg-background"
+              placeholder="Search..."
+              type="search"
+            />
+          </div>
+
+          {/* Right Side */}
+          <div className="ml-auto flex items-center gap-4">
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
+            {/* Notification Bell */}
+            <Button className="relative" size="icon" variant="ghost">
+              <Bell className="h-5 w-5 text-foreground" />
+              <span className="-right-1 -top-1 absolute flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                3
+              </span>
+            </Button>
+
+            {/* User Avatar */}
+            <Avatar className="h-9 w-9">
+              <AvatarImage
+                alt={session?.user?.name || "User"}
+                src={session?.user?.image || ""}
+              />
+              <AvatarFallback
+                className="text-sm text-white"
+                style={{ backgroundColor: "var(--theme-primary)" }}
+              >
+                {getInitials(session?.user?.name)}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 p-6">{children}</main>
       </div>
-    </TooltipProvider>
+    </div>
   );
 }

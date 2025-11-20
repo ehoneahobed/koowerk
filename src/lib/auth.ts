@@ -1,11 +1,3 @@
-import {
-  checkout,
-  polar,
-  portal,
-  usage,
-  webhooks,
-} from "@polar-sh/better-auth";
-import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { lastLoginMethod, magicLink, twoFactor } from "better-auth/plugins";
@@ -15,11 +7,6 @@ import { PasswordResetAlert, VerificationEmail } from "@/components/emails";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/send-email";
 
-const polarClient = new Polar({
-  accessToken: process.env.POLAR_ACCESS_TOKEN,
-  server: "sandbox",
-});
-
 export const auth = betterAuth({
   appName: "Auth System",
   database: prismaAdapter(prisma, {
@@ -27,7 +14,7 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: process.env.NODE_ENV !== "development",
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
@@ -37,7 +24,7 @@ export const auth = betterAuth({
     },
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: process.env.NODE_ENV !== "development",
     autoSignInAfterVerification: true,
     sendVerificationEmail: async ({ user, url }) => {
       const host = new URL(url).host;
@@ -87,30 +74,5 @@ export const auth = betterAuth({
     }),
     twoFactor(),
     lastLoginMethod(),
-    polar({
-      client: polarClient,
-      createCustomerOnSignUp: true,
-      use: [
-        checkout({
-          products: [
-            {
-              productId: process.env.POLAR_PRO_PRODUCT_ID as string,
-              slug: "starter", // Custom slug for easy reference in Checkout URL, e.g. /checkout/pro
-            },
-            {
-              productId: process.env.POLAR_PREMIUM_PRODUCT_ID as string,
-              slug: "premium",
-            },
-          ],
-          successUrl: "/success?checkout_id={CHECKOUT_ID}",
-          authenticatedUsersOnly: true,
-        }),
-        portal(),
-        usage(),
-        webhooks({
-          secret: process.env.POLAR_WEBHOOK_SECRET as string,
-        }),
-      ],
-    }),
   ],
 });

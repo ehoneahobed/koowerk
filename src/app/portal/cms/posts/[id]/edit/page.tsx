@@ -46,7 +46,7 @@ export default async function EditPostPage(
 
   return (
     <div className="space-y-6">
-      <h1 className="font-bold text-3xl">Edit Post</h1>
+      <h1 className="font-bold text-3xl text-foreground">Edit Post</h1>
       <PostForm
         initialData={{
           title: post.title,

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Loader } from "@/components/loader";
@@ -30,7 +30,14 @@ import {
 export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const lastLoginMethod = getLastUsedLoginMethod();
+  const [lastLoginMethod, setLastLoginMethod] = useState<string | null>(null);
+
+  useEffect(() => {
+    const method = getLastUsedLoginMethod();
+    if (method) {
+      setLastLoginMethod(method);
+    }
+  }, []);
 
   const form = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -96,7 +103,7 @@ export function CredentialSignInForm({ callbackUrl }: { callbackUrl?: Route }) {
               <div className="flex items-center">
                 <FormLabel>Password</FormLabel>
                 <Link
-                  className="ml-auto text-red-500 text-xs hover:underline"
+                  className="ml-auto text-muted-foreground text-xs hover:text-primary hover:underline"
                   href="/auth/forgot-password"
                 >
                   Forgot your password?

@@ -69,9 +69,12 @@ export function CredentialSignUpForm({
           toast.success("Successfully signed up!");
           router.push(searchParams?.callbackURL || "/portal");
         },
-        onError: ({ error }) => {
-          console.error("Failed to sign up", error);
-          toast.error("Failed to sign up");
+        onError: (ctx) => {
+          if (ctx.error.status === 422) {
+            toast.error("Account already exists. Please sign in.");
+          } else {
+            toast.error(ctx.error.message || "Failed to sign up");
+          }
         },
       }
     );

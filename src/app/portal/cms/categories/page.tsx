@@ -33,7 +33,7 @@ export default async function CategoriesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-3xl">Categories</h1>
+        <h1 className="font-bold text-3xl text-foreground">Categories</h1>
         <Link href="/portal/cms/categories/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />

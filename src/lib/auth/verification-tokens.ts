@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
-import { generateToken, verifyToken } from "@/lib/utils";
+import { generateToken, verifyToken } from "@/lib/server-utils";
 
 export const VERIFICATION_TOKEN_EXPIRATION_MS = 1000 * 60 * 60 * 24;
 
@@ -49,19 +49,19 @@ export async function issueEmailVerificationToken(
   const expires = new Date(now() + VERIFICATION_TOKEN_EXPIRATION_MS);
   const tokenHash = hashVerificationToken(token);
 
-  await prismaClient.verificationToken.deleteMany({
+  await prismaClient.verification.deleteMany({
     where: { identifier: email },
   });
 
-  const record = await prismaClient.verificationToken.create({
+  const record = await prismaClient.verification.create({
     data: {
       identifier: email,
-      token: tokenHash,
-      expires,
+      value: tokenHash,
+      expiresAt: expires,
     },
   });
 
-  return { token, expires: record.expires };
+  return { token, expires: record.expiresAt };
 }
 
 function assertEmailFromDecoded(decoded: unknown): string {
@@ -89,8 +89,8 @@ export async function consumeEmailVerificationToken(
 
   if (!valid) {
     if (expired) {
-      await prismaClient.verificationToken.deleteMany({
-        where: { token: tokenHash },
+      await prismaClient.verification.deleteMany({
+        where: { value: tokenHash },
       });
       throw new VerificationTokenError("Token expired", 400);
     }
@@ -100,17 +100,17 @@ export async function consumeEmailVerificationToken(
 
   const email = assertEmailFromDecoded(decoded);
 
-  const verificationRecord = await prismaClient.verificationToken.findUnique({
-    where: { identifier_token: { identifier: email, token: tokenHash } },
+  const verificationRecord = await prismaClient.verification.findFirst({
+    where: { identifier: email, value: tokenHash },
   });
 
   if (!verificationRecord) {
     throw new VerificationTokenError("Invalid token", 400);
   }
 
-  if (verificationRecord.expires.getTime() <= now()) {
-    await prismaClient.verificationToken.delete({
-      where: { identifier_token: { identifier: email, token: tokenHash } },
+  if (verificationRecord.expiresAt.getTime() <= now()) {
+    await prismaClient.verification.deleteMany({
+      where: { identifier: email, value: tokenHash },
     });
     throw new VerificationTokenError("Token expired", 400);
   }
@@ -118,8 +118,8 @@ export async function consumeEmailVerificationToken(
   const user = await prismaClient.user.findUnique({ where: { email } });
 
   if (!user) {
-    await prismaClient.verificationToken.delete({
-      where: { identifier_token: { identifier: email, token: tokenHash } },
+    await prismaClient.verification.deleteMany({
+      where: { identifier: email, value: tokenHash },
     });
     throw new VerificationTokenError("User not found", 404);
   }
@@ -128,12 +128,12 @@ export async function consumeEmailVerificationToken(
     prismaClient.user.update({
       where: { email },
       data: {
-        emailVerified: new Date(),
+        emailVerified: true,
         updatedAt: new Date(),
       },
     }),
-    prismaClient.verificationToken.delete({
-      where: { identifier_token: { identifier: email, token: tokenHash } },
+    prismaClient.verification.deleteMany({
+      where: { identifier: email, value: tokenHash },
     }),
   ]);
 

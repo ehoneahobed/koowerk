@@ -18,7 +18,7 @@ export default async function NewTagPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-bold text-3xl">New Tag</h1>
+      <h1 className="font-bold text-3xl text-foreground">New Tag</h1>
       <TagForm />
     </div>
   );

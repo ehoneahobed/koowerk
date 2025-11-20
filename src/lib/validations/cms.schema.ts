@@ -2,12 +2,25 @@ import { z } from "zod";
 
 // Helper function to generate slug from string
 export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  if (!text || typeof text !== "string") {
+    return "";
+  }
+
+  return (
+    text
+      .toLowerCase()
+      .trim()
+      // Replace spaces and underscores with hyphens
+      .replace(/[\s_]+/g, "-")
+      // Remove all non-alphanumeric characters except hyphens
+      .replace(/[^a-z0-9-]/g, "")
+      // Replace multiple consecutive hyphens with a single hyphen
+      .replace(/-+/g, "-")
+      // Remove leading and trailing hyphens
+      .replace(/^-+|-+$/g, "") ||
+    // Ensure it's not empty
+    ""
+  );
 }
 
 // Post Schema

@@ -11,7 +11,10 @@ const ROUTE_CONFIG = {
     { exact: true, path: "/auth/forgot-password" },
     { exact: true, path: "/auth/reset-password" },
   ],
-  api: [{ exact: false, path: "/api/contact" }],
+  api: [
+    { exact: false, path: "/api/contact" },
+    { exact: false, path: "/api/auth" },
+  ],
   defaultRedirect: "/portal",
   loginPath: "/auth/signin",
 } as const;
@@ -39,9 +42,7 @@ function buildRedirectUrl(base: string, redirectPath: string, nextUrl: URL) {
 }
 
 export default async function middleware(req: NextRequest) {
-  const session = await getSession();
   const { nextUrl } = req;
-  const isLoggedIn = !!session;
   const isApiAuthRoute = isRouteMatch(nextUrl.pathname, ROUTE_CONFIG.api);
   const isProtectedRoute = isRouteMatch(
     nextUrl.pathname,
@@ -52,6 +53,9 @@ export default async function middleware(req: NextRequest) {
   if (isApiAuthRoute) {
     return NextResponse.next();
   }
+
+  const session = await getSession();
+  const isLoggedIn = !!session;
 
   if (isAuthRoute) {
     if (isLoggedIn) {
