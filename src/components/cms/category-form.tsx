@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { createCategory, updateCategory } from "@/actions/cms/categories";
@@ -37,6 +37,7 @@ export function CategoryForm({ categoryId, initialData }: CategoryFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: categoriesData = [] } = useCategories();
+  const slugManuallyEdited = useRef(false);
 
   const form = useForm<CategoryFormData>({
     resolver: zodResolver(categorySchema),
@@ -55,13 +56,25 @@ export function CategoryForm({ categoryId, initialData }: CategoryFormProps) {
       : categoriesData;
 
   const handleNameChange = (name: string) => {
-    if (categoryId) {
+    if (categoryId || slugManuallyEdited.current) {
       return;
     }
-    if (form.getValues("slug")) {
-      return;
+    const newSlug = slugify(name);
+    if (newSlug) {
+      // Use requestAnimationFrame to ensure this runs after the name field updates
+      requestAnimationFrame(() => {
+        form.setValue("slug", newSlug, {
+          shouldValidate: false,
+          shouldDirty: true,
+          shouldTouch: false,
+        });
+      });
     }
-    form.setValue("slug", slugify(name));
+  };
+
+  const handleSlugChange = () => {
+    // Mark slug as manually edited if user changes it
+    slugManuallyEdited.current = true;
   };
 
   const onSubmit = async (data: CategoryFormData) => {
@@ -120,7 +133,14 @@ export function CategoryForm({ categoryId, initialData }: CategoryFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder="category-slug" {...field} />
+                <Input
+                  placeholder="category-slug"
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleSlugChange();
+                  }}
+                />
               </FormControl>
               <FormDescription>
                 URL-friendly version of the name (auto-generated)

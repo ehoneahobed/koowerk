@@ -1,26 +1,29 @@
 import { z } from "zod";
 
-// Helper function to generate slug from string
+/**
+ * Generates a URL-friendly slug from a string
+ * Converts text to lowercase, replaces spaces with hyphens,
+ * removes special characters, and ensures proper formatting
+ */
 export function slugify(text: string): string {
   if (!text || typeof text !== "string") {
     return "";
   }
 
-  return (
-    text
-      .toLowerCase()
-      .trim()
-      // Replace spaces and underscores with hyphens
-      .replace(/[\s_]+/g, "-")
-      // Remove all non-alphanumeric characters except hyphens
-      .replace(/[^a-z0-9-]/g, "")
-      // Replace multiple consecutive hyphens with a single hyphen
-      .replace(/-+/g, "-")
-      // Remove leading and trailing hyphens
-      .replace(/^-+|-+$/g, "") ||
-    // Ensure it's not empty
-    ""
-  );
+  const slug = text
+    .toLowerCase()
+    .trim()
+    // Replace spaces and underscores with hyphens
+    .replace(/[\s_]+/g, "-")
+    // Remove all non-alphanumeric characters except hyphens
+    .replace(/[^a-z0-9-]/g, "")
+    // Replace multiple consecutive hyphens with a single hyphen
+    .replace(/-+/g, "-")
+    // Remove leading and trailing hyphens
+    .replace(/^-+|-+$/g, "");
+
+  // Ensure it's not empty, return empty string if result is empty
+  return slug || "";
 }
 
 // Post Schema
@@ -166,8 +169,93 @@ export type ContentTypeFormData = z.infer<typeof contentTypeSchema>;
 export type CreateContentTypeFormData = z.infer<typeof createContentTypeSchema>;
 export type UpdateContentTypeFormData = z.infer<typeof updateContentTypeSchema>;
 
+// Menu Item Schema Base (without refinements for extension)
+const menuItemSchemaBase = z.object({
+  label: z.string().min(1, { message: "Label is required." }),
+  href: z.string().optional().nullable(),
+  type: z.enum(["link", "page", "category", "blog", "custom"]).default("link"),
+  target: z.enum(["_self", "_blank"]).default("_self").optional(),
+  icon: z.string().optional().nullable(),
+  order: z.number().int().default(0),
+  parentId: z.string().optional().nullable(),
+  megaMenu: z.boolean().default(false),
+  megaMenuColumns: z.number().int().min(1).max(6).optional().nullable(),
+  megaMenuContent: z.record(z.string(), z.unknown()).optional().nullable(),
+  visible: z.boolean().default(true),
+});
+
+// Menu Item Schema with refinements
+export const menuItemSchema = menuItemSchemaBase
+  .refine(
+    (data) => {
+      // If type is "link" or "custom", href should be provided
+      if ((data.type === "link" || data.type === "custom") && !data.href) {
+        return false;
+      }
+      // If type is "page", "category", or "blog", href can be auto-generated
+      return true;
+    },
+    {
+      message: "Href is required for link and custom types.",
+      path: ["href"],
+    }
+  )
+  .refine(
+    (data) => {
+      // If megaMenu is true, megaMenuColumns should be provided
+      if (data.megaMenu && !data.megaMenuColumns) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Mega menu columns are required when mega menu is enabled.",
+      path: ["megaMenuColumns"],
+    }
+  );
+
+export const createMenuItemSchema = menuItemSchema;
+
+// Update schema extends the base (without refinements) then applies refinements
+export const updateMenuItemSchema = menuItemSchemaBase
+  .extend({
+    id: z.string().min(1),
+  })
+  .refine(
+    (data) => {
+      // If type is "link" or "custom", href should be provided
+      if ((data.type === "link" || data.type === "custom") && !data.href) {
+        return false;
+      }
+      // If type is "page", "category", or "blog", href can be auto-generated
+      return true;
+    },
+    {
+      message: "Href is required for link and custom types.",
+      path: ["href"],
+    }
+  )
+  .refine(
+    (data) => {
+      // If megaMenu is true, megaMenuColumns should be provided
+      if (data.megaMenu && !data.megaMenuColumns) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Mega menu columns are required when mega menu is enabled.",
+      path: ["megaMenuColumns"],
+    }
+  );
+
 // Shared SEO fields type (used by both Post and Page)
 export type SEOFieldsData = Pick<
   PostFormData | PageFormData,
   "metaTitle" | "metaDescription" | "metaKeywords" | "ogImage"
 >;
+
+// Menu Item types
+export type MenuItemFormData = z.infer<typeof menuItemSchema>;
+export type CreateMenuItemFormData = z.infer<typeof createMenuItemSchema>;
+export type UpdateMenuItemFormData = z.infer<typeof updateMenuItemSchema>;

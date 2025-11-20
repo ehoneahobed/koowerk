@@ -2,12 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import {
-  type AnalyticsConfig,
-  initGA4,
-  initPlausible,
-  initPostHog,
-} from "@/lib/analytics";
+import { initGA4, initPlausible, initPostHog } from "@/lib/analytics";
+import type { AnalyticsConfig } from "@/lib/analytics-types";
 
 type AnalyticsProviderProps = {
   config: AnalyticsConfig;

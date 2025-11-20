@@ -324,6 +324,23 @@ exports.Prisma.IntegrationScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.MenuItemScalarFieldEnum = {
+  id: 'id',
+  label: 'label',
+  href: 'href',
+  type: 'type',
+  target: 'target',
+  icon: 'icon',
+  order: 'order',
+  parentId: 'parentId',
+  megaMenu: 'megaMenu',
+  megaMenuColumns: 'megaMenuColumns',
+  megaMenuContent: 'megaMenuContent',
+  visible: 'visible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -372,7 +389,8 @@ exports.Prisma.ModelName = {
   ContentType: 'ContentType',
   SiteSettings: 'SiteSettings',
   Comment: 'Comment',
-  Integration: 'Integration'
+  Integration: 'Integration',
+  MenuItem: 'MenuItem'
 };
 
 /**

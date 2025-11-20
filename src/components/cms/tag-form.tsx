@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { createTag, updateTag } from "@/actions/cms/tags";
@@ -31,6 +31,7 @@ type TagFormProps = {
 export function TagForm({ tagId, initialData }: TagFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const slugManuallyEdited = useRef(false);
 
   const form = useForm<TagFormData>({
     resolver: zodResolver(tagSchema),
@@ -41,13 +42,25 @@ export function TagForm({ tagId, initialData }: TagFormProps) {
   });
 
   const handleNameChange = (name: string) => {
-    if (tagId) {
+    if (tagId || slugManuallyEdited.current) {
       return;
     }
-    if (form.getValues("slug")) {
-      return;
+    const newSlug = slugify(name);
+    if (newSlug) {
+      // Use requestAnimationFrame to ensure this runs after the name field updates
+      requestAnimationFrame(() => {
+        form.setValue("slug", newSlug, {
+          shouldValidate: false,
+          shouldDirty: true,
+          shouldTouch: false,
+        });
+      });
     }
-    form.setValue("slug", slugify(name));
+  };
+
+  const handleSlugChange = () => {
+    // Mark slug as manually edited if user changes it
+    slugManuallyEdited.current = true;
   };
 
   const onSubmit = async (data: TagFormData) => {
@@ -103,7 +116,14 @@ export function TagForm({ tagId, initialData }: TagFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder="tag-slug" {...field} />
+                <Input
+                  placeholder="tag-slug"
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleSlugChange();
+                  }}
+                />
               </FormControl>
               <FormDescription>
                 URL-friendly version of the name (auto-generated)

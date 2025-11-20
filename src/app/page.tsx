@@ -1,5 +1,6 @@
 import { CheckCircle2, Globe, Layout, Shield, Zap } from "lucide-react";
 import Link from "next/link";
+import { NavWrapper } from "@/components/navigation/nav-wrapper";
 import { PricingCard } from "@/components/pricing-card";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -14,25 +15,8 @@ export default function Home() {
             <Zap className="h-6 w-6 text-primary" />
             <span>SaaS Starter</span>
           </div>
-          <nav className="flex items-center gap-4">
-            <Link
-              className="font-medium text-sm transition-colors hover:text-primary"
-              href="/blog"
-            >
-              Blog
-            </Link>
-            <Link
-              className="font-medium text-sm transition-colors hover:text-primary"
-              href="#features"
-            >
-              Features
-            </Link>
-            <Link
-              className="font-medium text-sm transition-colors hover:text-primary"
-              href="#pricing"
-            >
-              Pricing
-            </Link>
+          <div className="flex items-center gap-4">
+            <NavWrapper />
             <ThemeToggle />
             <Link href="/auth/signin">
               <Button variant="ghost">Sign In</Button>
@@ -40,7 +24,7 @@ export default function Home() {
             <Link href="/auth/signup">
               <Button>Get Started</Button>
             </Link>
-          </nav>
+          </div>
         </div>
       </header>
 

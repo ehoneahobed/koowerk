@@ -35,7 +35,14 @@ export default async function PagesPage(props: PageProps<"/portal/cms/pages">) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-3xl text-foreground">Pages</h1>
+        <div>
+          <h1 className="font-bold text-3xl text-foreground">Pages</h1>
+          <p className="mt-1 text-muted-foreground text-sm">
+            Static content pages accessible at{" "}
+            <code className="rounded bg-muted px-1">/[slug]</code>. Use for
+            About, Contact, Terms, Privacy Policy, etc.
+          </p>
+        </div>
         <Link href="/portal/cms/pages/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />

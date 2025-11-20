@@ -306,3 +306,28 @@ model Integration {
   @@index([provider])
   @@map("integration")
 }
+
+// Menu Items Model for dynamic navigation management
+model MenuItem {
+  id              String     @id @default(cuid())
+  label           String
+  href            String?
+  type            String     @default("link") // "link" | "page" | "category" | "custom"
+  target          String?    @default("_self") // "_self" | "_blank"
+  icon            String?
+  order           Int        @default(0)
+  parentId        String?
+  parent          MenuItem?  @relation("MenuItemHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children        MenuItem[] @relation("MenuItemHierarchy")
+  megaMenu        Boolean    @default(false)
+  megaMenuColumns Int?
+  megaMenuContent Json? // Custom content for mega menus (images, descriptions, etc.)
+  visible         Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @default(now()) @updatedAt
+
+  @@index([parentId])
+  @@index([order])
+  @@index([visible])
+  @@map("menuItem")
+}

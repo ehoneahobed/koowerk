@@ -3,15 +3,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { createPost, updatePost } from "@/actions/cms/posts";
+import { CategorySelect } from "@/components/cms/category-select";
 import { RichTextEditor } from "@/components/cms/rich-text-editor";
 import { SEOFields } from "@/components/cms/seo-fields";
+import { TagSelect } from "@/components/cms/tag-select";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -22,7 +23,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useCategories, useTags } from "@/hooks/use-cms-queries";
 import { postSchema, slugify } from "@/lib/validations/cms.schema";
 
 type PostFormProps = {
@@ -48,8 +48,8 @@ export function PostForm({ postId, initialData }: PostFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: categoriesData = [] } = useCategories();
-  const { data: tagsData = [] } = useTags();
+  const slugManuallyEdited = useRef(false);
+  const previousTitleRef = useRef(initialData?.title || "");
 
   const form = useForm<z.input<typeof postSchema>>({
     resolver: zodResolver(postSchema),
@@ -70,16 +70,26 @@ export function PostForm({ postId, initialData }: PostFormProps) {
     },
   });
 
-  const categories = categoriesData.map((c) => ({ id: c.id, name: c.name }));
-  const tags = tagsData.map((t) => ({ id: t.id, name: t.name }));
-
   const handleTitleChange = (title: string) => {
-    if (!postId) {
-      const currentSlug = form.getValues("slug");
-      if (!currentSlug) {
-        form.setValue("slug", slugify(title));
+    if (!(postId || slugManuallyEdited.current)) {
+      const newSlug = slugify(title);
+      if (newSlug) {
+        // Use requestAnimationFrame to ensure this runs after the title field updates
+        requestAnimationFrame(() => {
+          form.setValue("slug", newSlug, {
+            shouldValidate: false,
+            shouldDirty: true,
+            shouldTouch: false,
+          });
+        });
       }
     }
+    previousTitleRef.current = title;
+  };
+
+  const handleSlugChange = () => {
+    // Mark slug as manually edited if user changes it
+    slugManuallyEdited.current = true;
   };
 
   const onSubmit = async (data: z.input<typeof postSchema>) => {
@@ -109,6 +119,16 @@ export function PostForm({ postId, initialData }: PostFormProps) {
   return (
     <Form {...form}>
       <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950">
+          <p className="text-green-900 text-sm dark:text-green-100">
+            <strong>Posts</strong> are blog articles accessible at{" "}
+            <code className="rounded bg-green-100 px-1 dark:bg-green-900">
+              /blog/[slug]
+            </code>
+            . Posts are time-based content that can be organized with categories
+            and tags, and appear in blog listings and feeds.
+          </p>
+        </div>
         <FormField
           control={form.control}
           name="title"
@@ -136,10 +156,21 @@ export function PostForm({ postId, initialData }: PostFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder="post-slug" {...field} />
+                <Input
+                  placeholder="post-slug"
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleSlugChange();
+                  }}
+                />
               </FormControl>
               <FormDescription>
-                URL-friendly version of the title (auto-generated)
+                URL-friendly version of the title (auto-generated). Published
+                posts are accessible at{" "}
+                <code className="rounded bg-muted px-1">
+                  /blog/{"{"}slug{"}"}
+                </code>
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -252,68 +283,45 @@ export function PostForm({ postId, initialData }: PostFormProps) {
             )}
           />
         </div>
-        <div className="space-y-4">
-          <FormLabel>Categories</FormLabel>
-          <div className="grid grid-cols-2 gap-2">
-            {categories.map((category) => (
-              <FormField
-                control={form.control}
-                key={category.id}
-                name="categoryIds"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value?.includes(category.id)}
-                        onCheckedChange={(checked) =>
-                          checked
-                            ? field.onChange([...field.value, category.id])
-                            : field.onChange(
-                                field.value?.filter(
-                                  (value) => value !== category.id
-                                )
-                              )
-                        }
-                      />
-                    </FormControl>
-                    <FormLabel className="font-normal">
-                      {category.name}
-                    </FormLabel>
-                  </FormItem>
-                )}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="space-y-4">
-          <FormLabel>Tags</FormLabel>
-          <div className="grid grid-cols-2 gap-2">
-            {tags.map((tag) => (
-              <FormField
-                control={form.control}
-                key={tag.id}
-                name="tagIds"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value?.includes(tag.id)}
-                        onCheckedChange={(checked) =>
-                          checked
-                            ? field.onChange([...field.value, tag.id])
-                            : field.onChange(
-                                field.value?.filter((value) => value !== tag.id)
-                              )
-                        }
-                      />
-                    </FormControl>
-                    <FormLabel className="font-normal">{tag.name}</FormLabel>
-                  </FormItem>
-                )}
-              />
-            ))}
-          </div>
-        </div>
+        <FormField
+          control={form.control}
+          name="categoryIds"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Categories</FormLabel>
+              <FormControl>
+                <CategorySelect
+                  onChange={field.onChange}
+                  value={field.value || []}
+                />
+              </FormControl>
+              <FormDescription>
+                Select one or more categories. Categories must be created first.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="tagIds"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tags</FormLabel>
+              <FormControl>
+                <TagSelect
+                  onChange={field.onChange}
+                  value={field.value || []}
+                />
+              </FormControl>
+              <FormDescription>
+                Select existing tags or create new ones by typing and selecting
+                &quot;Create&quot;.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <SEOFields form={form} />
         <div className="flex gap-4">
           <Button disabled={isSubmitting} type="submit">

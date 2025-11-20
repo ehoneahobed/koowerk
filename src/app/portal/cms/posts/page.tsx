@@ -34,7 +34,15 @@ export default async function PostsPage(props: PageProps<"/portal/cms/posts">) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-bold text-3xl text-foreground">Posts</h1>
+        <div>
+          <h1 className="font-bold text-3xl text-foreground">Posts</h1>
+          <p className="mt-1 text-muted-foreground text-sm">
+            Blog articles accessible at{" "}
+            <code className="rounded bg-muted px-1">/blog/[slug]</code>. Posts
+            can be organized with categories and tags, and appear in blog
+            listings and feeds.
+          </p>
+        </div>
         <Link href="/portal/cms/posts/new">
           <Button>
             <Plus className="mr-2 h-4 w-4" />

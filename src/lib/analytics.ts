@@ -1,23 +1,9 @@
-/**
- * Analytics configuration type
- */
-export type AnalyticsProvider = "ga4" | "plausible" | "posthog" | null;
+"use client";
 
-export type AnalyticsConfig = {
-  ga4?: {
-    measurementId: string;
-    enabled: boolean;
-  };
-  plausible?: {
-    domain: string;
-    enabled: boolean;
-  };
-  posthog?: {
-    apiKey: string;
-    host?: string;
-    enabled: boolean;
-  };
-};
+import type { AnalyticsConfig } from "./analytics-types";
+
+// Re-export types for convenience
+export type { AnalyticsConfig, AnalyticsProvider } from "./analytics-types";
 
 /**
  * Initialize Google Analytics 4

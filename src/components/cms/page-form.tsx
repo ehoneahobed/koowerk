@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -42,6 +42,7 @@ type PageFormProps = {
 export function PageForm({ pageId, initialData }: PageFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const slugManuallyEdited = useRef(false);
 
   const form = useForm<z.input<typeof pageSchema>>({
     resolver: zodResolver(pageSchema),
@@ -61,9 +62,24 @@ export function PageForm({ pageId, initialData }: PageFormProps) {
   });
 
   const handleTitleChange = (title: string) => {
-    if (!(pageId || form.getValues("slug"))) {
-      form.setValue("slug", slugify(title));
+    if (!(pageId || slugManuallyEdited.current)) {
+      const newSlug = slugify(title);
+      if (newSlug) {
+        // Use requestAnimationFrame to ensure this runs after the title field updates
+        requestAnimationFrame(() => {
+          form.setValue("slug", newSlug, {
+            shouldValidate: false,
+            shouldDirty: true,
+            shouldTouch: false,
+          });
+        });
+      }
     }
+  };
+
+  const handleSlugChange = () => {
+    // Mark slug as manually edited if user changes it
+    slugManuallyEdited.current = true;
   };
 
   const onSubmit = async (data: z.input<typeof pageSchema>) => {
@@ -92,6 +108,17 @@ export function PageForm({ pageId, initialData }: PageFormProps) {
   return (
     <Form {...form}>
       <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950">
+          <p className="text-blue-900 text-sm dark:text-blue-100">
+            <strong>Pages</strong> are static content pages accessible at{" "}
+            <code className="rounded bg-blue-100 px-1 dark:bg-blue-900">
+              /[slug]
+            </code>
+            . Use pages for content like About, Contact, Terms of Service, or
+            Privacy Policy. Pages are not part of the blog and don&apos;t have
+            categories or tags.
+          </p>
+        </div>
         <FormField
           control={form.control}
           name="title"
@@ -119,10 +146,21 @@ export function PageForm({ pageId, initialData }: PageFormProps) {
             <FormItem>
               <FormLabel>Slug</FormLabel>
               <FormControl>
-                <Input placeholder="page-slug" {...field} />
+                <Input
+                  placeholder="page-slug"
+                  {...field}
+                  onChange={(e) => {
+                    field.onChange(e);
+                    handleSlugChange();
+                  }}
+                />
               </FormControl>
               <FormDescription>
-                URL-friendly version of the title (auto-generated)
+                URL-friendly version of the title (auto-generated). Published
+                pages are accessible at{" "}
+                <code className="rounded bg-muted px-1">
+                  /{"{"}slug{"}"}
+                </code>
               </FormDescription>
               <FormMessage />
             </FormItem>

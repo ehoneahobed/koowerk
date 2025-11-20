@@ -4,7 +4,7 @@ import jwt, {
   type JwtPayload,
   type SignOptions,
 } from "jsonwebtoken";
-import type { AnalyticsConfig } from "@/lib/analytics";
+import type { AnalyticsConfig } from "@/lib/analytics-types";
 import { env } from "@/lib/env";
 
 /**
