@@ -36,7 +36,11 @@ type IntegrationItemProps = {
     | "convertkit"
     | "mailchimp"
     | "resend"
-    | "webhook";
+    | "webhook"
+    | "uploadthing"
+    | "uploadcare"
+    | "imagekit"
+    | "cloudinary";
   title: string;
   description: string;
   apiKeyLabel?: string;
@@ -47,6 +51,101 @@ type IntegrationItemProps = {
 
 const isNewsletterProvider = (p: string): boolean =>
   ["convertkit", "mailchimp", "resend", "webhook"].includes(p);
+
+/**
+ * Build config for analytics/newsletter providers
+ * Complexity is expected due to multiple provider configurations
+ */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
+function buildAnalyticsNewsletterConfig(
+  provider: IntegrationItemProps["provider"],
+  state: {
+    domain: string;
+    formId: string;
+    tag: string;
+    listId: string;
+    serverPrefix: string;
+    audienceId: string;
+    webhookUrl: string;
+    subscriptionFields: SubscriptionField[];
+  }
+): Record<string, unknown> {
+  const config: Record<string, unknown> = {};
+
+  if (provider === "plausible" && state.domain) {
+    config.domain = state.domain;
+  } else if (provider === "convertkit") {
+    if (state.formId) {
+      config.formId = state.formId;
+    }
+    if (state.tag) {
+      config.tag = state.tag;
+    }
+  } else if (provider === "mailchimp") {
+    config.listId = state.listId || undefined;
+    config.serverPrefix = state.serverPrefix || "us1";
+  } else if (provider === "resend" && state.audienceId) {
+    config.audienceId = state.audienceId;
+  } else if (provider === "webhook") {
+    config.webhookUrl = state.webhookUrl || undefined;
+  }
+
+  if (isNewsletterProvider(provider) && state.subscriptionFields.length > 0) {
+    config.subscriptionFields = state.subscriptionFields;
+  }
+
+  return config;
+}
+
+/**
+ * Build config for media storage providers
+ * Complexity is expected due to multiple provider configurations
+ */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
+function buildMediaStorageConfig(
+  provider: IntegrationItemProps["provider"],
+  state: {
+    endpoint?: string;
+    publicKey?: string;
+    secretKey?: string;
+    privateKey?: string;
+    urlEndpoint?: string;
+    cloudName?: string;
+    apiSecret?: string;
+  }
+): Record<string, unknown> {
+  const config: Record<string, unknown> = {};
+
+  if (provider === "uploadthing" && state.endpoint) {
+    config.endpoint = state.endpoint;
+  } else if (provider === "uploadcare") {
+    if (state.publicKey) {
+      config.publicKey = state.publicKey;
+    }
+    if (state.secretKey) {
+      config.secretKey = state.secretKey;
+    }
+  } else if (provider === "imagekit") {
+    if (state.publicKey) {
+      config.publicKey = state.publicKey;
+    }
+    if (state.privateKey) {
+      config.privateKey = state.privateKey;
+    }
+    if (state.urlEndpoint) {
+      config.urlEndpoint = state.urlEndpoint;
+    }
+  } else if (provider === "cloudinary") {
+    if (state.cloudName) {
+      config.cloudName = state.cloudName;
+    }
+    if (state.apiSecret) {
+      config.apiSecret = state.apiSecret;
+    }
+  }
+
+  return config;
+}
 
 /**
  * Build provider-specific config object
@@ -62,51 +161,18 @@ function buildProviderConfig(
     audienceId: string;
     webhookUrl: string;
     subscriptionFields: SubscriptionField[];
+    endpoint?: string;
+    publicKey?: string;
+    secretKey?: string;
+    privateKey?: string;
+    urlEndpoint?: string;
+    cloudName?: string;
+    apiSecret?: string;
   }
 ): Record<string, unknown> {
-  const baseConfig: Record<string, unknown> = {};
-
-  switch (provider) {
-    case "plausible":
-      if (state.domain) {
-        baseConfig.domain = state.domain;
-      }
-      break;
-
-    case "convertkit":
-      if (state.formId) {
-        baseConfig.formId = state.formId;
-      }
-      if (state.tag) {
-        baseConfig.tag = state.tag;
-      }
-      break;
-
-    case "mailchimp":
-      baseConfig.listId = state.listId || undefined;
-      baseConfig.serverPrefix = state.serverPrefix || "us1";
-      break;
-
-    case "resend":
-      if (state.audienceId) {
-        baseConfig.audienceId = state.audienceId;
-      }
-      break;
-
-    case "webhook":
-      baseConfig.webhookUrl = state.webhookUrl || undefined;
-      break;
-
-    default:
-      break;
-  }
-
-  // Add subscription fields for newsletter providers
-  if (isNewsletterProvider(provider) && state.subscriptionFields.length > 0) {
-    baseConfig.subscriptionFields = state.subscriptionFields;
-  }
-
-  return baseConfig;
+  const analyticsConfig = buildAnalyticsNewsletterConfig(provider, state);
+  const mediaConfig = buildMediaStorageConfig(provider, state);
+  return { ...analyticsConfig, ...mediaConfig };
 }
 
 /**
@@ -175,6 +241,7 @@ function ApiKeyField({
 
 /**
  * Provider-specific fields component
+ * Note: High complexity is expected due to multiple provider configurations
  */
 function ProviderFields({
   provider,
@@ -186,6 +253,13 @@ function ProviderFields({
   serverPrefix,
   audienceId,
   webhookUrl,
+  endpoint,
+  publicKey,
+  secretKey,
+  privateKey,
+  urlEndpoint,
+  cloudName,
+  apiSecret,
   onDomainChange,
   onFormIdChange,
   onTagChange,
@@ -193,6 +267,13 @@ function ProviderFields({
   onServerPrefixChange,
   onAudienceIdChange,
   onWebhookUrlChange,
+  onEndpointChange,
+  onPublicKeyChange,
+  onSecretKeyChange,
+  onPrivateKeyChange,
+  onUrlEndpointChange,
+  onCloudNameChange,
+  onApiSecretChange,
 }: {
   provider: IntegrationItemProps["provider"];
   isSubmitting: boolean;
@@ -203,6 +284,13 @@ function ProviderFields({
   serverPrefix: string;
   audienceId: string;
   webhookUrl: string;
+  endpoint?: string;
+  publicKey?: string;
+  secretKey?: string;
+  privateKey?: string;
+  urlEndpoint?: string;
+  cloudName?: string;
+  apiSecret?: string;
   onDomainChange: (value: string) => void;
   onFormIdChange: (value: string) => void;
   onTagChange: (value: string) => void;
@@ -210,139 +298,285 @@ function ProviderFields({
   onServerPrefixChange: (value: string) => void;
   onAudienceIdChange: (value: string) => void;
   onWebhookUrlChange: (value: string) => void;
+  onEndpointChange?: (value: string) => void;
+  onPublicKeyChange?: (value: string) => void;
+  onSecretKeyChange?: (value: string) => void;
+  onPrivateKeyChange?: (value: string) => void;
+  onUrlEndpointChange?: (value: string) => void;
+  onCloudNameChange?: (value: string) => void;
+  onApiSecretChange?: (value: string) => void;
 }) {
-  if (provider === "plausible") {
-    return (
-      <div className="space-y-2">
-        <Label htmlFor={`${provider}-domain`}>Domain</Label>
-        <Input
-          disabled={isSubmitting}
-          id={`${provider}-domain`}
-          onChange={(e) => onDomainChange(e.target.value)}
-          placeholder="yourdomain.com"
-          type="text"
-          value={domain}
-        />
-        <p className="text-muted-foreground text-xs">
-          Your website domain (without protocol)
-        </p>
-      </div>
-    );
-  }
-
-  if (provider === "convertkit") {
-    return (
-      <>
+  switch (provider) {
+    case "plausible":
+      return (
         <div className="space-y-2">
-          <Label htmlFor={`${provider}-form-id`}>Form ID (optional)</Label>
+          <Label htmlFor={`${provider}-domain`}>Domain</Label>
           <Input
             disabled={isSubmitting}
-            id={`${provider}-form-id`}
-            onChange={(e) => onFormIdChange(e.target.value)}
-            placeholder="1234567"
+            id={`${provider}-domain`}
+            onChange={(e) => onDomainChange(e.target.value)}
+            placeholder="yourdomain.com"
             type="text"
-            value={formId}
+            value={domain}
           />
           <p className="text-muted-foreground text-xs">
-            Your ConvertKit form ID (leave empty to use API key only)
+            Your website domain (without protocol)
           </p>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${provider}-tag`}>Tag (optional)</Label>
-          <Input
-            disabled={isSubmitting}
-            id={`${provider}-tag`}
-            onChange={(e) => onTagChange(e.target.value)}
-            placeholder="newsletter"
-            type="text"
-            value={tag}
-          />
-          <p className="text-muted-foreground text-xs">
-            Tag to apply to new subscribers
-          </p>
-        </div>
-      </>
-    );
-  }
+      );
 
-  if (provider === "mailchimp") {
-    return (
-      <>
+    case "convertkit":
+      return (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-form-id`}>Form ID (optional)</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-form-id`}
+              onChange={(e) => onFormIdChange(e.target.value)}
+              placeholder="1234567"
+              type="text"
+              value={formId}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your ConvertKit form ID (leave empty to use API key only)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-tag`}>Tag (optional)</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-tag`}
+              onChange={(e) => onTagChange(e.target.value)}
+              placeholder="newsletter"
+              type="text"
+              value={tag}
+            />
+            <p className="text-muted-foreground text-xs">
+              Tag to apply to new subscribers
+            </p>
+          </div>
+        </>
+      );
+
+    case "mailchimp":
+      return (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-list-id`}>List ID *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-list-id`}
+              onChange={(e) => onListIdChange(e.target.value)}
+              placeholder="abc123def456"
+              required
+              type="text"
+              value={listId}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your Mailchimp audience/list ID (required)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-server-prefix`}>Server Prefix</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-server-prefix`}
+              onChange={(e) => onServerPrefixChange(e.target.value)}
+              placeholder="us1"
+              type="text"
+              value={serverPrefix}
+            />
+            <p className="text-muted-foreground text-xs">
+              Mailchimp server prefix (e.g., us1, us2, eu1)
+            </p>
+          </div>
+        </>
+      );
+
+    case "resend":
+      return (
         <div className="space-y-2">
-          <Label htmlFor={`${provider}-list-id`}>List ID *</Label>
+          <Label htmlFor={`${provider}-audience-id`}>
+            Audience ID (optional)
+          </Label>
           <Input
             disabled={isSubmitting}
-            id={`${provider}-list-id`}
-            onChange={(e) => onListIdChange(e.target.value)}
+            id={`${provider}-audience-id`}
+            onChange={(e) => onAudienceIdChange(e.target.value)}
             placeholder="abc123def456"
-            required
             type="text"
-            value={listId}
+            value={audienceId}
           />
           <p className="text-muted-foreground text-xs">
-            Your Mailchimp audience/list ID (required)
+            Resend audience ID (leave empty for default)
           </p>
         </div>
+      );
+
+    case "webhook":
+      return (
         <div className="space-y-2">
-          <Label htmlFor={`${provider}-server-prefix`}>Server Prefix</Label>
+          <Label htmlFor={`${provider}-webhook-url`}>Webhook URL *</Label>
           <Input
             disabled={isSubmitting}
-            id={`${provider}-server-prefix`}
-            onChange={(e) => onServerPrefixChange(e.target.value)}
-            placeholder="us1"
-            type="text"
-            value={serverPrefix}
+            id={`${provider}-webhook-url`}
+            onChange={(e) => onWebhookUrlChange(e.target.value)}
+            placeholder="https://example.com/webhook"
+            required
+            type="url"
+            value={webhookUrl}
           />
           <p className="text-muted-foreground text-xs">
-            Mailchimp server prefix (e.g., us1, us2, eu1)
+            URL to POST subscription data to
           </p>
         </div>
-      </>
-    );
-  }
+      );
 
-  if (provider === "resend") {
-    return (
-      <div className="space-y-2">
-        <Label htmlFor={`${provider}-audience-id`}>
-          Audience ID (optional)
-        </Label>
-        <Input
-          disabled={isSubmitting}
-          id={`${provider}-audience-id`}
-          onChange={(e) => onAudienceIdChange(e.target.value)}
-          placeholder="abc123def456"
-          type="text"
-          value={audienceId}
-        />
-        <p className="text-muted-foreground text-xs">
-          Resend audience ID (leave empty for default)
-        </p>
-      </div>
-    );
-  }
+    case "uploadthing":
+      return (
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-endpoint`}>Endpoint (optional)</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-endpoint`}
+            onChange={(e) => onEndpointChange?.(e.target.value)}
+            placeholder="imageUploader"
+            type="text"
+            value={endpoint || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your UploadThing endpoint name (optional)
+          </p>
+        </div>
+      );
 
-  if (provider === "webhook") {
-    return (
-      <div className="space-y-2">
-        <Label htmlFor={`${provider}-webhook-url`}>Webhook URL *</Label>
-        <Input
-          disabled={isSubmitting}
-          id={`${provider}-webhook-url`}
-          onChange={(e) => onWebhookUrlChange(e.target.value)}
-          placeholder="https://example.com/webhook"
-          required
-          type="url"
-          value={webhookUrl}
-        />
-        <p className="text-muted-foreground text-xs">
-          URL to POST subscription data to
-        </p>
-      </div>
-    );
-  }
+    case "uploadcare":
+      return (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-public-key`}>Public Key *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-public-key`}
+              onChange={(e) => onPublicKeyChange?.(e.target.value)}
+              placeholder="demopublickey"
+              required
+              type="text"
+              value={publicKey || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your Uploadcare public key (required)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-secret-key`}>Secret Key *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-secret-key`}
+              onChange={(e) => onSecretKeyChange?.(e.target.value)}
+              placeholder="demosecretkey"
+              required
+              type="password"
+              value={secretKey || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your Uploadcare secret key (required)
+            </p>
+          </div>
+        </>
+      );
 
-  return null;
+    case "imagekit":
+      return (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-public-key`}>Public Key *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-public-key`}
+              onChange={(e) => onPublicKeyChange?.(e.target.value)}
+              placeholder="public_..."
+              required
+              type="text"
+              value={publicKey || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your ImageKit public key (required)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-private-key`}>Private Key *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-private-key`}
+              onChange={(e) => onPrivateKeyChange?.(e.target.value)}
+              placeholder="private_..."
+              required
+              type="password"
+              value={privateKey || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your ImageKit private key (required)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-url-endpoint`}>URL Endpoint *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-url-endpoint`}
+              onChange={(e) => onUrlEndpointChange?.(e.target.value)}
+              placeholder="https://ik.imagekit.io/your_imagekit_id"
+              required
+              type="url"
+              value={urlEndpoint || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your ImageKit URL endpoint (required)
+            </p>
+          </div>
+        </>
+      );
+
+    case "cloudinary":
+      return (
+        <>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-cloud-name`}>Cloud Name *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-cloud-name`}
+              onChange={(e) => onCloudNameChange?.(e.target.value)}
+              placeholder="your-cloud-name"
+              required
+              type="text"
+              value={cloudName || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your Cloudinary cloud name (required)
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={`${provider}-api-secret`}>API Secret *</Label>
+            <Input
+              disabled={isSubmitting}
+              id={`${provider}-api-secret`}
+              onChange={(e) => onApiSecretChange?.(e.target.value)}
+              placeholder="your-api-secret"
+              required
+              type="password"
+              value={apiSecret || ""}
+            />
+            <p className="text-muted-foreground text-xs">
+              Your Cloudinary API secret (required)
+            </p>
+          </div>
+        </>
+      );
+
+    default:
+      return null;
+  }
 }
 
 /**
@@ -592,6 +826,74 @@ export function IntegrationItem({
     return [];
   });
 
+  // Media storage provider specific state
+  const [endpoint, setEndpoint] = useState(() => {
+    if (integration?.config && provider === "uploadthing") {
+      return (
+        ((integration.config as Record<string, unknown>).endpoint as string) ||
+        ""
+      );
+    }
+    return "";
+  });
+  const [publicKey, setPublicKey] = useState(() => {
+    if (
+      integration?.config &&
+      (provider === "uploadcare" || provider === "imagekit")
+    ) {
+      return (
+        ((integration.config as Record<string, unknown>).publicKey as string) ||
+        ""
+      );
+    }
+    return "";
+  });
+  const [secretKey, setSecretKey] = useState(() => {
+    if (integration?.config && provider === "uploadcare") {
+      return (
+        ((integration.config as Record<string, unknown>).secretKey as string) ||
+        ""
+      );
+    }
+    return "";
+  });
+  const [privateKey, setPrivateKey] = useState(() => {
+    if (integration?.config && provider === "imagekit") {
+      return (
+        ((integration.config as Record<string, unknown>)
+          .privateKey as string) || ""
+      );
+    }
+    return "";
+  });
+  const [urlEndpoint, setUrlEndpoint] = useState(() => {
+    if (integration?.config && provider === "imagekit") {
+      return (
+        ((integration.config as Record<string, unknown>)
+          .urlEndpoint as string) || ""
+      );
+    }
+    return "";
+  });
+  const [cloudName, setCloudName] = useState(() => {
+    if (integration?.config && provider === "cloudinary") {
+      return (
+        ((integration.config as Record<string, unknown>).cloudName as string) ||
+        ""
+      );
+    }
+    return "";
+  });
+  const [apiSecret, setApiSecret] = useState(() => {
+    if (integration?.config && provider === "cloudinary") {
+      return (
+        ((integration.config as Record<string, unknown>).apiSecret as string) ||
+        ""
+      );
+    }
+    return "";
+  });
+
   function handleAddField() {
     setSubscriptionFields([
       ...subscriptionFields,
@@ -628,6 +930,13 @@ export function IntegrationItem({
         audienceId,
         webhookUrl,
         subscriptionFields,
+        endpoint,
+        publicKey,
+        secretKey,
+        privateKey,
+        urlEndpoint,
+        cloudName,
+        apiSecret,
       });
 
       // Preserve existing config for other fields
@@ -742,21 +1051,35 @@ export function IntegrationItem({
             />
 
             <ProviderFields
+              apiSecret={apiSecret}
               audienceId={audienceId}
+              cloudName={cloudName}
               domain={domain}
+              endpoint={endpoint}
               formId={formId}
               isSubmitting={isSubmitting}
               listId={listId}
+              onApiSecretChange={setApiSecret}
               onAudienceIdChange={setAudienceId}
+              onCloudNameChange={setCloudName}
               onDomainChange={setDomain}
+              onEndpointChange={setEndpoint}
               onFormIdChange={setFormId}
               onListIdChange={setListId}
+              onPrivateKeyChange={setPrivateKey}
+              onPublicKeyChange={setPublicKey}
+              onSecretKeyChange={setSecretKey}
               onServerPrefixChange={setServerPrefix}
               onTagChange={setTag}
+              onUrlEndpointChange={setUrlEndpoint}
               onWebhookUrlChange={setWebhookUrl}
+              privateKey={privateKey}
               provider={provider}
+              publicKey={publicKey}
+              secretKey={secretKey}
               serverPrefix={serverPrefix}
               tag={tag}
+              urlEndpoint={urlEndpoint}
               webhookUrl={webhookUrl}
             />
 

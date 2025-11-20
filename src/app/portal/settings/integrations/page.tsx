@@ -35,6 +35,14 @@ export default async function IntegrationsPage() {
     integrations.find((i) => i.provider === "resend") || null;
   const webhookIntegration =
     integrations.find((i) => i.provider === "webhook") || null;
+  const uploadthingIntegration =
+    integrations.find((i) => i.provider === "uploadthing") || null;
+  const uploadcareIntegration =
+    integrations.find((i) => i.provider === "uploadcare") || null;
+  const imagekitIntegration =
+    integrations.find((i) => i.provider === "imagekit") || null;
+  const cloudinaryIntegration =
+    integrations.find((i) => i.provider === "cloudinary") || null;
 
   return (
     <div className="space-y-8">
@@ -59,6 +67,12 @@ export default async function IntegrationsPage() {
             value="newsletter"
           >
             Newsletter Providers
+          </TabsTrigger>
+          <TabsTrigger
+            className="rounded-none border-0 border-transparent border-b-2 bg-transparent px-0 pb-3 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-0 data-[state=active]:border-t-0 data-[state=active]:border-r-0 data-[state=active]:border-b-primary data-[state=active]:border-l-0 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-t-0 dark:data-[state=active]:border-r-0 dark:data-[state=active]:border-b-primary dark:data-[state=active]:border-l-0 dark:data-[state=active]:bg-transparent"
+            value="media"
+          >
+            Media Storage
           </TabsTrigger>
         </TabsList>
 
@@ -125,6 +139,45 @@ export default async function IntegrationsPage() {
             integration={webhookIntegration}
             provider="webhook"
             title="Webhook"
+          />
+        </TabsContent>
+
+        <TabsContent className="mt-6 space-y-4" value="media">
+          <IntegrationItem
+            apiKeyHelper="Get your API key from UploadThing dashboard"
+            apiKeyLabel="API Key"
+            apiKeyPlaceholder="sk_live_..."
+            description="File upload service with built-in image processing"
+            integration={uploadthingIntegration}
+            provider="uploadthing"
+            title="UploadThing"
+          />
+          <IntegrationItem
+            apiKeyHelper="Get your keys from Uploadcare dashboard"
+            apiKeyLabel="API Key (used as public key if not specified separately)"
+            apiKeyPlaceholder="demopublickey"
+            description="File upload and CDN service with image transformations"
+            integration={uploadcareIntegration}
+            provider="uploadcare"
+            title="Uploadcare"
+          />
+          <IntegrationItem
+            apiKeyHelper="Get your keys from ImageKit dashboard"
+            apiKeyLabel="Public Key"
+            apiKeyPlaceholder="public_..."
+            description="Image optimization and CDN with real-time transformations"
+            integration={imagekitIntegration}
+            provider="imagekit"
+            title="ImageKit"
+          />
+          <IntegrationItem
+            apiKeyHelper="Get your credentials from Cloudinary dashboard"
+            apiKeyLabel="API Key"
+            apiKeyPlaceholder="123456789012345"
+            description="Cloud-based image and video management with transformations"
+            integration={cloudinaryIntegration}
+            provider="cloudinary"
+            title="Cloudinary"
           />
         </TabsContent>
       </Tabs>

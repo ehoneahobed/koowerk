@@ -22,6 +22,10 @@ const updateIntegrationSchema = z.object({
     "mailchimp",
     "resend",
     "webhook",
+    "uploadthing",
+    "uploadcare",
+    "imagekit",
+    "cloudinary",
   ]),
   apiKey: z.string().optional(),
   enabled: z.boolean(),
@@ -124,7 +128,11 @@ export async function deleteIntegration(
             | "convertkit"
             | "mailchimp"
             | "resend"
-            | "webhook",
+            | "webhook"
+            | "uploadthing"
+            | "uploadcare"
+            | "imagekit"
+            | "cloudinary",
         },
       },
     });

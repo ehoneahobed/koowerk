@@ -33,7 +33,11 @@ type IntegrationCardProps = {
     | "convertkit"
     | "mailchimp"
     | "resend"
-    | "webhook";
+    | "webhook"
+    | "uploadthing"
+    | "uploadcare"
+    | "imagekit"
+    | "cloudinary";
   title: string;
   description: string;
   apiKeyLabel?: string;
@@ -47,7 +51,9 @@ const isNewsletterProvider = (p: string): boolean =>
 
 /**
  * Gets provider-specific initial state values
+ * Complexity is expected due to multiple provider configurations
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
 function getProviderInitialState(
   provider: IntegrationCardProps["provider"],
   integrationConfig: Record<string, unknown>
@@ -73,12 +79,36 @@ function getProviderInitialState(
   if (provider === "webhook") {
     return { webhookUrl: (integrationConfig.webhookUrl as string) || "" };
   }
+  if (provider === "uploadthing") {
+    return { endpoint: (integrationConfig.endpoint as string) || "" };
+  }
+  if (provider === "uploadcare") {
+    return {
+      publicKey: (integrationConfig.publicKey as string) || "",
+      secretKey: (integrationConfig.secretKey as string) || "",
+    };
+  }
+  if (provider === "imagekit") {
+    return {
+      publicKey: (integrationConfig.publicKey as string) || "",
+      privateKey: (integrationConfig.privateKey as string) || "",
+      urlEndpoint: (integrationConfig.urlEndpoint as string) || "",
+    };
+  }
+  if (provider === "cloudinary") {
+    return {
+      cloudName: (integrationConfig.cloudName as string) || "",
+      apiSecret: (integrationConfig.apiSecret as string) || "",
+    };
+  }
   return {};
 }
 
 /**
  * Custom hook to manage integration form state
+ * Complexity is expected due to multiple provider configurations
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
 function useIntegrationState(
   integration: Integration | null,
   provider: IntegrationCardProps["provider"]
@@ -114,6 +144,27 @@ function useIntegrationState(
   const [webhookUrl, setWebhookUrl] = useState(
     "webhookUrl" in providerState ? (providerState.webhookUrl as string) : ""
   );
+  const [endpoint, setEndpoint] = useState(
+    "endpoint" in providerState ? (providerState.endpoint as string) : ""
+  );
+  const [publicKey, setPublicKey] = useState(
+    "publicKey" in providerState ? (providerState.publicKey as string) : ""
+  );
+  const [secretKey, setSecretKey] = useState(
+    "secretKey" in providerState ? (providerState.secretKey as string) : ""
+  );
+  const [privateKey, setPrivateKey] = useState(
+    "privateKey" in providerState ? (providerState.privateKey as string) : ""
+  );
+  const [urlEndpoint, setUrlEndpoint] = useState(
+    "urlEndpoint" in providerState ? (providerState.urlEndpoint as string) : ""
+  );
+  const [cloudName, setCloudName] = useState(
+    "cloudName" in providerState ? (providerState.cloudName as string) : ""
+  );
+  const [apiSecret, setApiSecret] = useState(
+    "apiSecret" in providerState ? (providerState.apiSecret as string) : ""
+  );
 
   const initialFields: SubscriptionField[] =
     (integrationConfig.subscriptionFields as SubscriptionField[]) || [];
@@ -145,6 +196,20 @@ function useIntegrationState(
     setWebhookUrl,
     subscriptionFields,
     setSubscriptionFields,
+    endpoint,
+    setEndpoint,
+    publicKey,
+    setPublicKey,
+    secretKey,
+    setSecretKey,
+    privateKey,
+    setPrivateKey,
+    urlEndpoint,
+    setUrlEndpoint,
+    cloudName,
+    setCloudName,
+    apiSecret,
+    setApiSecret,
   };
 }
 
@@ -373,7 +438,9 @@ function SubscriptionFieldsConfig({
 
 /**
  * Renders provider-specific configuration fields
+ * Complexity is expected due to multiple provider configurations
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
 function ProviderSpecificFields({
   provider,
   isSubmitting,
@@ -391,6 +458,20 @@ function ProviderSpecificFields({
   setAudienceId,
   webhookUrl,
   setWebhookUrl,
+  endpoint,
+  setEndpoint,
+  publicKey,
+  setPublicKey,
+  secretKey,
+  setSecretKey,
+  privateKey,
+  setPrivateKey,
+  urlEndpoint,
+  setUrlEndpoint,
+  cloudName,
+  setCloudName,
+  apiSecret,
+  setApiSecret,
 }: {
   provider: IntegrationCardProps["provider"];
   isSubmitting: boolean;
@@ -408,6 +489,20 @@ function ProviderSpecificFields({
   setAudienceId: (value: string) => void;
   webhookUrl: string;
   setWebhookUrl: (value: string) => void;
+  endpoint?: string;
+  setEndpoint?: (value: string) => void;
+  publicKey?: string;
+  setPublicKey?: (value: string) => void;
+  secretKey?: string;
+  setSecretKey?: (value: string) => void;
+  privateKey?: string;
+  setPrivateKey?: (value: string) => void;
+  urlEndpoint?: string;
+  setUrlEndpoint?: (value: string) => void;
+  cloudName?: string;
+  setCloudName?: (value: string) => void;
+  apiSecret?: string;
+  setApiSecret?: (value: string) => void;
 }) {
   if (provider === "plausible") {
     return (
@@ -540,6 +635,151 @@ function ProviderSpecificFields({
     );
   }
 
+  if (provider === "uploadthing") {
+    return (
+      <div className="space-y-2">
+        <Label htmlFor={`${provider}-endpoint`}>Endpoint (optional)</Label>
+        <Input
+          disabled={isSubmitting}
+          id={`${provider}-endpoint`}
+          onChange={(e) => setEndpoint?.(e.target.value)}
+          placeholder="imageUploader"
+          type="text"
+          value={endpoint || ""}
+        />
+        <p className="text-muted-foreground text-xs">
+          Your UploadThing endpoint name (optional)
+        </p>
+      </div>
+    );
+  }
+
+  if (provider === "uploadcare") {
+    return (
+      <>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-public-key`}>Public Key *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-public-key`}
+            onChange={(e) => setPublicKey?.(e.target.value)}
+            placeholder="demopublickey"
+            required
+            type="text"
+            value={publicKey || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your Uploadcare public key (required)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-secret-key`}>Secret Key *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-secret-key`}
+            onChange={(e) => setSecretKey?.(e.target.value)}
+            placeholder="demosecretkey"
+            required
+            type="password"
+            value={secretKey || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your Uploadcare secret key (required)
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  if (provider === "imagekit") {
+    return (
+      <>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-public-key`}>Public Key *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-public-key`}
+            onChange={(e) => setPublicKey?.(e.target.value)}
+            placeholder="public_..."
+            required
+            type="text"
+            value={publicKey || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your ImageKit public key (required)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-private-key`}>Private Key *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-private-key`}
+            onChange={(e) => setPrivateKey?.(e.target.value)}
+            placeholder="private_..."
+            required
+            type="password"
+            value={privateKey || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your ImageKit private key (required)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-url-endpoint`}>URL Endpoint *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-url-endpoint`}
+            onChange={(e) => setUrlEndpoint?.(e.target.value)}
+            placeholder="https://ik.imagekit.io/your_imagekit_id"
+            required
+            type="url"
+            value={urlEndpoint || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your ImageKit URL endpoint (required)
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  if (provider === "cloudinary") {
+    return (
+      <>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-cloud-name`}>Cloud Name *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-cloud-name`}
+            onChange={(e) => setCloudName?.(e.target.value)}
+            placeholder="your-cloud-name"
+            required
+            type="text"
+            value={cloudName || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your Cloudinary cloud name (required)
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${provider}-api-secret`}>API Secret *</Label>
+          <Input
+            disabled={isSubmitting}
+            id={`${provider}-api-secret`}
+            onChange={(e) => setApiSecret?.(e.target.value)}
+            placeholder="your-api-secret"
+            required
+            type="password"
+            value={apiSecret || ""}
+          />
+          <p className="text-muted-foreground text-xs">
+            Your Cloudinary API secret (required)
+          </p>
+        </div>
+      </>
+    );
+  }
+
   return null;
 }
 
@@ -578,6 +818,20 @@ export function IntegrationCard({
     setWebhookUrl,
     subscriptionFields,
     setSubscriptionFields,
+    endpoint,
+    setEndpoint,
+    publicKey,
+    setPublicKey,
+    secretKey,
+    setSecretKey,
+    privateKey,
+    setPrivateKey,
+    urlEndpoint,
+    setUrlEndpoint,
+    cloudName,
+    setCloudName,
+    apiSecret,
+    setApiSecret,
   } = useIntegrationState(integration, provider);
 
   const integrationConfig =
@@ -652,6 +906,8 @@ export function IntegrationCard({
   }
 
   // Build provider-specific configuration
+  // Complexity is expected due to multiple provider configurations
+  // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Multiple provider configurations require this complexity
   function buildProviderConfig(): Record<string, unknown> {
     if (provider === "plausible") {
       return domain ? { domain } : {};
@@ -671,6 +927,46 @@ export function IntegrationCard({
 
     if (provider === "webhook") {
       return buildWebhookConfig();
+    }
+
+    if (provider === "uploadthing") {
+      return endpoint ? { endpoint } : {};
+    }
+
+    if (provider === "uploadcare") {
+      const config: Record<string, unknown> = {};
+      if (publicKey) {
+        config.publicKey = publicKey;
+      }
+      if (secretKey) {
+        config.secretKey = secretKey;
+      }
+      return config;
+    }
+
+    if (provider === "imagekit") {
+      const config: Record<string, unknown> = {};
+      if (publicKey) {
+        config.publicKey = publicKey;
+      }
+      if (privateKey) {
+        config.privateKey = privateKey;
+      }
+      if (urlEndpoint) {
+        config.urlEndpoint = urlEndpoint;
+      }
+      return config;
+    }
+
+    if (provider === "cloudinary") {
+      const config: Record<string, unknown> = {};
+      if (cloudName) {
+        config.cloudName = cloudName;
+      }
+      if (apiSecret) {
+        config.apiSecret = apiSecret;
+      }
+      return config;
     }
 
     return {};
@@ -769,21 +1065,35 @@ export function IntegrationCard({
           )}
 
           <ProviderSpecificFields
+            apiSecret={apiSecret}
             audienceId={audienceId}
+            cloudName={cloudName}
             domain={domain}
+            endpoint={endpoint}
             formId={formId}
             isSubmitting={isSubmitting}
             listId={listId}
+            privateKey={privateKey}
             provider={provider}
+            publicKey={publicKey}
+            secretKey={secretKey}
             serverPrefix={serverPrefix}
+            setApiSecret={setApiSecret}
             setAudienceId={setAudienceId}
+            setCloudName={setCloudName}
             setDomain={setDomain}
+            setEndpoint={setEndpoint}
             setFormId={setFormId}
             setListId={setListId}
+            setPrivateKey={setPrivateKey}
+            setPublicKey={setPublicKey}
+            setSecretKey={setSecretKey}
             setServerPrefix={setServerPrefix}
             setTag={setTag}
+            setUrlEndpoint={setUrlEndpoint}
             setWebhookUrl={setWebhookUrl}
             tag={tag}
+            urlEndpoint={urlEndpoint}
             webhookUrl={webhookUrl}
           />
 

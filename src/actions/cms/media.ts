@@ -65,6 +65,17 @@ export async function deleteMedia(id: string): Promise<ActionResult<void>> {
       return { success: false, error: "Unauthorized" };
     }
 
+    // Delete file from storage provider
+    try {
+      const { getMediaStorageProvider } = await import("@/lib/media-storage");
+      const storageProvider = await getMediaStorageProvider(session.user.id);
+      await storageProvider.delete(media.url);
+    } catch (error) {
+      // Log error but continue with database deletion
+      console.error("Error deleting file from storage:", error);
+    }
+
+    // Delete media record from database
     await prisma.media.delete({
       where: { id },
     });
