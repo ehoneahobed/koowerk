@@ -1,6 +1,7 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getAllMenuItems } from "@/actions/cms/menus";
 import { getSession } from "@/actions/get-session";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 import { MenusClient } from "./_components/menus-client";
 
@@ -9,6 +10,10 @@ export default async function MenusPage() {
 
   if (!session?.user) {
     redirect(redirectAfterLogin({ callbackUrl: "/portal/cms/menus" }));
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const menuItems = await getAllMenuItems();

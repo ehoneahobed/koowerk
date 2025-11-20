@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getPost } from "@/actions/cms/posts";
 import { getSession } from "@/actions/get-session";
 import { PostForm } from "@/components/cms/post-form";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export async function generateMetadata(
@@ -36,6 +37,10 @@ export default async function EditPostPage(
         callbackUrl: `/portal/cms/posts/${postId}/edit` as Route,
       })
     );
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const post = await getPost(postId);

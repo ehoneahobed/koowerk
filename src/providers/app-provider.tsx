@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { MusicProvider } from "@/providers/music-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 
 export function AppProviders(props: React.PropsWithChildren) {
@@ -26,8 +27,10 @@ export function AppProviders(props: React.PropsWithChildren) {
         disableTransitionOnChange
         enableSystem
       >
-        {props.children}
-        <Toaster />
+        <MusicProvider>
+          {props.children}
+          <Toaster />
+        </MusicProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

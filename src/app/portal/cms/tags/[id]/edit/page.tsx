@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTag } from "@/actions/cms/tags";
 import { getSession } from "@/actions/get-session";
 import { TagForm } from "@/components/cms/tag-form";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export async function generateMetadata(
@@ -36,6 +37,10 @@ export default async function EditTagPage(
         callbackUrl: `/portal/cms/tags/${tagId}/edit` as Route,
       })
     );
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const tag = await getTag(tagId);

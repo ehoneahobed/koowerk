@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/rbac";
 
 export async function getSiteSettings() {
   try {
@@ -28,6 +29,7 @@ export async function updateSiteSettings(data: {
   brandColorBorderDark?: string;
 }) {
   try {
+    await requireAdmin();
     const existing = await prisma.siteSettings.findFirst();
 
     if (existing) {

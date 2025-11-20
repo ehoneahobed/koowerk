@@ -16,6 +16,16 @@ const envSchema = z.object({
   POLAR_PRO_PRODUCT_ID: z.string().optional(),
   POLAR_PREMIUM_PRODUCT_ID: z.string().optional(),
   POLAR_WEBHOOK_SECRET: z.string().optional(),
+  // Stream Chat Configuration
+  STREAM_API_KEY: z.string().optional(),
+  STREAM_API_SECRET: z.string().optional(),
+  NEXT_PUBLIC_STREAM_API_KEY: z.string().optional(),
+  // AI Configuration
+  OPENAI_API_KEY: z.string().optional(),
+  GOOGLE_AI_API_KEY: z.string().optional(),
+  AI_PROVIDER: z.enum(["openai", "google"]).default("openai"),
+  // Cron Configuration
+  CRON_SECRET: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

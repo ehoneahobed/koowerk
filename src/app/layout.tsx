@@ -21,8 +21,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Xpresaas - SaaS Boilerplate",
-  description: "Build your SaaS faster with Xpresaas",
+  title: `${siteConfig.name} - Deep Focus Together`,
+  description: siteConfig.description,
 };
 
 export default async function RootLayout({

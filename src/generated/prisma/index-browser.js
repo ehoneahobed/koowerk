@@ -127,15 +127,22 @@ exports.Prisma.UserScalarFieldEnum = {
   email: 'email',
   emailVerified: 'emailVerified',
   image: 'image',
-  birthDate: 'birthDate',
-  phoneNumber: 'phoneNumber',
-  province: 'province',
-  city: 'city',
-  address: 'address',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   twoFactorEnabled: 'twoFactorEnabled',
-  stripeCustomerId: 'stripeCustomerId'
+  stripeCustomerId: 'stripeCustomerId',
+  address: 'address',
+  birthDate: 'birthDate',
+  city: 'city',
+  phoneNumber: 'phoneNumber',
+  province: 'province',
+  role: 'role',
+  timezone: 'timezone',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastActivityDate: 'lastActivityDate',
+  totalFocusMinutes: 'totalFocusMinutes',
+  totalCompletedSessions: 'totalCompletedSessions'
 };
 
 exports.Prisma.SubscriptionScalarFieldEnum = {
@@ -287,17 +294,17 @@ exports.Prisma.SiteSettingsScalarFieldEnum = {
   id: 'id',
   brandColorPrimary: 'brandColorPrimary',
   brandColorSecondary: 'brandColorSecondary',
+  updatedAt: 'updatedAt',
   brandColorAccent: 'brandColorAccent',
+  brandColorBorder: 'brandColorBorder',
   brandColorDestructive: 'brandColorDestructive',
   brandColorMuted: 'brandColorMuted',
-  brandColorBorder: 'brandColorBorder',
-  brandColorPrimaryDark: 'brandColorPrimaryDark',
-  brandColorSecondaryDark: 'brandColorSecondaryDark',
   brandColorAccentDark: 'brandColorAccentDark',
+  brandColorBorderDark: 'brandColorBorderDark',
   brandColorDestructiveDark: 'brandColorDestructiveDark',
   brandColorMutedDark: 'brandColorMutedDark',
-  brandColorBorderDark: 'brandColorBorderDark',
-  updatedAt: 'updatedAt'
+  brandColorPrimaryDark: 'brandColorPrimaryDark',
+  brandColorSecondaryDark: 'brandColorSecondaryDark'
 };
 
 exports.Prisma.CommentScalarFieldEnum = {
@@ -337,6 +344,216 @@ exports.Prisma.MenuItemScalarFieldEnum = {
   megaMenuColumns: 'megaMenuColumns',
   megaMenuContent: 'megaMenuContent',
   visible: 'visible',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PodScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  maxMembers: 'maxMembers',
+  streamChannelId: 'streamChannelId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  activeFocusSessionId: 'activeFocusSessionId',
+  focusMusicUrl: 'focusMusicUrl',
+  todayRitualFocusTrack: 'todayRitualFocusTrack',
+  todayRitualPrompt: 'todayRitualPrompt',
+  todayRitualIntention: 'todayRitualIntention',
+  todayRitualUpdatedAt: 'todayRitualUpdatedAt',
+  ritualCompletionCount: 'ritualCompletionCount',
+  favoriteRitualPattern: 'favoriteRitualPattern',
+  averageAttendance: 'averageAttendance',
+  productivityScore: 'productivityScore',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastRitualDate: 'lastRitualDate',
+  activeFlowInstanceId: 'activeFlowInstanceId'
+};
+
+exports.Prisma.PodMemberScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  podId: 'podId',
+  role: 'role',
+  joinedAt: 'joinedAt'
+};
+
+exports.Prisma.CheckinScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  podId: 'podId',
+  focusSessionId: 'focusSessionId',
+  flowInstanceId: 'flowInstanceId',
+  message: 'message',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CheckinReactionScalarFieldEnum = {
+  id: 'id',
+  checkinId: 'checkinId',
+  userId: 'userId',
+  emoji: 'emoji',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FocusSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  podId: 'podId',
+  duration: 'duration',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  completed: 'completed',
+  isShared: 'isShared',
+  outcome: 'outcome',
+  sessionStartedAt: 'sessionStartedAt',
+  focusMusicUrl: 'focusMusicUrl',
+  ritualFocusTrack: 'ritualFocusTrack',
+  ritualPrompt: 'ritualPrompt',
+  ritualIntention: 'ritualIntention',
+  totalParticipants: 'totalParticipants',
+  averageParticipationDuration: 'averageParticipationDuration',
+  sharedAt: 'sharedAt',
+  sharePlatform: 'sharePlatform'
+};
+
+exports.Prisma.FocusSessionParticipantScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  userId: 'userId',
+  joinedAt: 'joinedAt',
+  leftAt: 'leftAt',
+  outcome: 'outcome',
+  isActive: 'isActive',
+  phasesCompleted: 'phasesCompleted',
+  lastActivityAt: 'lastActivityAt'
+};
+
+exports.Prisma.WeeklySummaryScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  weekStartDate: 'weekStartDate',
+  summary: 'summary',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FocusFlowTemplateScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  icon: 'icon',
+  isSystem: 'isSystem',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FocusFlowScalarFieldEnum = {
+  id: 'id',
+  podId: 'podId',
+  templateId: 'templateId',
+  name: 'name',
+  description: 'description',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FocusFlowPhaseScalarFieldEnum = {
+  id: 'id',
+  flowId: 'flowId',
+  templateId: 'templateId',
+  type: 'type',
+  name: 'name',
+  description: 'description',
+  prompt: 'prompt',
+  duration: 'duration',
+  order: 'order',
+  musicUrl: 'musicUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FocusFlowInstanceScalarFieldEnum = {
+  id: 'id',
+  flowId: 'flowId',
+  podId: 'podId',
+  userId: 'userId',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  completed: 'completed',
+  currentPhaseIndex: 'currentPhaseIndex'
+};
+
+exports.Prisma.FocusFlowParticipantScalarFieldEnum = {
+  id: 'id',
+  instanceId: 'instanceId',
+  userId: 'userId',
+  joinedAt: 'joinedAt',
+  leftAt: 'leftAt',
+  outcome: 'outcome'
+};
+
+exports.Prisma.FocusFlowPhaseProgressScalarFieldEnum = {
+  id: 'id',
+  instanceId: 'instanceId',
+  phaseId: 'phaseId',
+  userId: 'userId',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  completed: 'completed',
+  response: 'response',
+  outcome: 'outcome'
+};
+
+exports.Prisma.BadgeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  earnedAt: 'earnedAt'
+};
+
+exports.Prisma.UserActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  activityDate: 'activityDate',
+  hasCheckin: 'hasCheckin',
+  hasSession: 'hasSession',
+  activityScore: 'activityScore'
+};
+
+exports.Prisma.SessionHistoryScalarFieldEnum = {
+  id: 'id',
+  podId: 'podId',
+  sessionDate: 'sessionDate',
+  sessionCount: 'sessionCount',
+  totalParticipants: 'totalParticipants',
+  averageDuration: 'averageDuration',
+  period: 'period',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ScheduledSessionScalarFieldEnum = {
+  id: 'id',
+  podId: 'podId',
+  flowId: 'flowId',
+  scheduledStartAt: 'scheduledStartAt',
+  duration: 'duration',
+  recurrencePattern: 'recurrencePattern',
+  createdById: 'createdById',
+  isActive: 'isActive',
+  lastTriggeredAt: 'lastTriggeredAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ChatMessageScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  podId: 'podId',
+  focusSessionId: 'focusSessionId',
+  message: 'message',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -390,7 +607,25 @@ exports.Prisma.ModelName = {
   SiteSettings: 'SiteSettings',
   Comment: 'Comment',
   Integration: 'Integration',
-  MenuItem: 'MenuItem'
+  MenuItem: 'MenuItem',
+  Pod: 'Pod',
+  PodMember: 'PodMember',
+  Checkin: 'Checkin',
+  CheckinReaction: 'CheckinReaction',
+  FocusSession: 'FocusSession',
+  FocusSessionParticipant: 'FocusSessionParticipant',
+  WeeklySummary: 'WeeklySummary',
+  FocusFlowTemplate: 'FocusFlowTemplate',
+  FocusFlow: 'FocusFlow',
+  FocusFlowPhase: 'FocusFlowPhase',
+  FocusFlowInstance: 'FocusFlowInstance',
+  FocusFlowParticipant: 'FocusFlowParticipant',
+  FocusFlowPhaseProgress: 'FocusFlowPhaseProgress',
+  Badge: 'Badge',
+  UserActivity: 'UserActivity',
+  SessionHistory: 'SessionHistory',
+  ScheduledSession: 'ScheduledSession',
+  ChatMessage: 'ChatMessage'
 };
 
 /**

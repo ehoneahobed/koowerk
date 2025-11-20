@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const profileUpdateSchema = z.object({
   name: z.string().min(1, "Name is required").max(100, "Name too long"),
+  timezone: z.string().min(1, "Timezone is required"),
   birthDate: z.string().optional().or(z.date().optional()),
   phoneNumber: z.string().optional(),
   province: z.string().optional(),

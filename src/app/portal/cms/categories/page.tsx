@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCategories } from "@/actions/cms/categories";
 import { getSession } from "@/actions/get-session";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 import { CategoriesTableActions } from "./_components/categories-table-actions";
 
@@ -26,6 +27,10 @@ export default async function CategoriesPage() {
 
   if (!session?.user) {
     redirect(redirectAfterLogin({ callbackUrl: "/portal/cms/categories" }));
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const categories = await getCategories();

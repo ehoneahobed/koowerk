@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCategory } from "@/actions/cms/categories";
 import { getSession } from "@/actions/get-session";
 import { CategoryForm } from "@/components/cms/category-form";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export async function generateMetadata(
@@ -36,6 +37,10 @@ export default async function EditCategoryPage(
         callbackUrl: `/portal/cms/categories/${categoryId}/edit` as Route,
       })
     );
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const category = await getCategory(categoryId);

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/actions/get-session";
 import { CategoryForm } from "@/components/cms/category-form";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -14,6 +15,10 @@ export default async function NewCategoryPage() {
 
   if (!session?.user) {
     redirect(redirectAfterLogin({ callbackUrl: "/portal/cms/categories/new" }));
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   return (

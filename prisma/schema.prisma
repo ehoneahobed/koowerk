@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
   output   = "../src/generated/prisma"
@@ -10,46 +9,67 @@ datasource db {
 }
 
 model User {
-  id               String      @id @default(cuid())
-  name             String
-  email            String
-  emailVerified    Boolean     @default(false)
-  image            String?
-  birthDate        DateTime?
-  phoneNumber      String?
-  province         String?
-  city             String?
-  address          String?     @db.Text
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @default(now()) @updatedAt
-  twoFactorEnabled Boolean?    @default(false)
-  stripeCustomerId String?
-  sessions         Session[]
-  accounts         Account[]
-  twofactors       TwoFactor[]
-  posts            Post[]
-  pages            Page[]
-  media            Media[]
-  subscriptions    Subscription[]
-  comments         Comment[]
-  integrations     Integration[]
+  id                       String                    @id @default(cuid())
+  name                     String
+  email                    String                    @unique
+  emailVerified            Boolean                   @default(false)
+  image                    String?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @default(now()) @updatedAt
+  twoFactorEnabled         Boolean?                  @default(false)
+  stripeCustomerId         String?
+  address                  String?
+  birthDate                DateTime?
+  city                     String?
+  phoneNumber              String?
+  province                 String?
+  role                     String                    @default("user")
+  timezone                 String                    @default("UTC")
+  currentStreak            Int                       @default(0)
+  longestStreak            Int                       @default(0)
+  lastActivityDate         DateTime?
+  totalFocusMinutes        Int                       @default(0)
+  totalCompletedSessions   Int                       @default(0)
+  accounts                 Account[]
+  checkins                 Checkin[]
+  checkinReactions         CheckinReaction[]
+  comments                 Comment[]
+  focusSessions            FocusSession[]
+  chatMessages             ChatMessage[]
+  focusSessionParticipants FocusSessionParticipant[]
+  integrations             Integration[]
+  media                    Media[]
+  pages                    Page[]
+  podMembers               PodMember[]
+  posts                    Post[]
+  sessions                 Session[]
+  subscriptions            Subscription[]
+  twofactors               TwoFactor[]
+  weeklySummaries          WeeklySummary[]
+  focusFlows               FocusFlow[]
+  focusFlowInstances       FocusFlowInstance[]
+  focusFlowPhaseProgress   FocusFlowPhaseProgress[]
+  focusFlowParticipants    FocusFlowParticipant[]
+  badges                   Badge[]
+  activities               UserActivity[]
+  scheduledSessions        ScheduledSession[]
 
-  @@unique([email])
+  @@index([role])
   @@map("user")
 }
 
 model Subscription {
-  id                   String   @id @default(cuid())
-  userId               String
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripeSubscriptionId String   @unique
-  stripePriceId        String
+  id                     String   @id @default(cuid())
+  userId                 String
+  stripeSubscriptionId   String   @unique
+  stripePriceId          String
   stripeCurrentPeriodEnd DateTime
-  stripeCustomerId     String
-  status               String
-  planId               String?
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  stripeCustomerId       String
+  status                 String
+  planId                 String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("subscription")
@@ -58,7 +78,7 @@ model Subscription {
 model Session {
   id        String   @id @default(cuid())
   expiresAt DateTime
-  token     String
+  token     String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ipAddress String?
@@ -66,7 +86,6 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
   @@map("session")
 }
 
@@ -75,7 +94,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -85,6 +103,7 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("account")
 }
@@ -110,27 +129,26 @@ model TwoFactor {
   @@map("twoFactor")
 }
 
-// CMS Models
 model Post {
-  id            String        @id @default(cuid())
-  title         String
-  slug          String        @unique
-  content       String        @db.Text
-  excerpt       String?       @db.Text
-  featuredImage String?
-  status        String        @default("draft") // draft, published
-  publishedAt   DateTime?
-  metaTitle     String?
-  metaDescription String?     @db.Text
-  metaKeywords  String?
-  ogImage       String?
-  authorId      String
-  author        User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  categories    PostCategory[]
-  tags          PostTag[]
-  comments      Comment[]
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id              String         @id @default(cuid())
+  title           String
+  slug            String         @unique
+  content         String
+  excerpt         String?
+  featuredImage   String?
+  status          String         @default("draft")
+  publishedAt     DateTime?
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    String?
+  ogImage         String?
+  authorId        String
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  comments        Comment[]
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  categories      PostCategory[]
+  tags            PostTag[]
 
   @@index([slug])
   @@index([status])
@@ -139,22 +157,22 @@ model Post {
 }
 
 model Page {
-  id            String   @id @default(cuid())
-  title         String
-  slug          String   @unique
-  content       String   @db.Text
-  excerpt       String?  @db.Text
-  featuredImage String?
-  status        String   @default("draft") // draft, published
-  publishedAt   DateTime?
-  metaTitle     String?
-  metaDescription String? @db.Text
-  metaKeywords  String?
-  ogImage       String?
-  authorId      String
-  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String    @id @default(cuid())
+  title           String
+  slug            String    @unique
+  content         String
+  excerpt         String?
+  featuredImage   String?
+  status          String    @default("draft")
+  publishedAt     DateTime?
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    String?
+  ogImage         String?
+  authorId        String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  author          User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([slug])
   @@index([status])
@@ -163,16 +181,16 @@ model Page {
 }
 
 model Category {
-  id          String        @id @default(cuid())
+  id          String         @id @default(cuid())
   name        String
-  slug        String        @unique
-  description String?       @db.Text
+  slug        String         @unique
+  description String?
   parentId    String?
-  parent      Category?     @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children    Category[]    @relation("CategoryHierarchy")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  parent      Category?      @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    Category[]     @relation("CategoryHierarchy")
   posts       PostCategory[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
 
   @@index([slug])
   @@index([parentId])
@@ -183,25 +201,25 @@ model Tag {
   id        String    @id @default(cuid())
   name      String
   slug      String    @unique
-  posts     PostTag[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  posts     PostTag[]
 
   @@index([slug])
   @@map("tag")
 }
 
 model Media {
-  id          String   @id @default(cuid())
+  id           String   @id @default(cuid())
   filename     String
   url          String
   mimeType     String
-  size         Int      // in bytes
+  size         Int
   alt          String?
   uploadedById String
-  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
 
   @@index([uploadedById])
   @@map("media")
@@ -224,8 +242,8 @@ model PostCategory {
   id         String   @id @default(cuid())
   postId     String
   categoryId String
-  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([postId, categoryId])
   @@index([postId])
@@ -237,9 +255,9 @@ model ContentType {
   id          String   @id @default(cuid())
   name        String   @unique
   displayName String
-  description String?  @db.Text
-  fields      Json     // Custom field definitions
-  schema      Json?    // JSON schema for validation
+  description String?
+  fields      Json
+  schema      Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -248,40 +266,39 @@ model ContentType {
 }
 
 model SiteSettings {
-  id                      String   @id @default(cuid())
-  brandColorPrimary       String   @default("#3b82f6")
-  brandColorSecondary     String   @default("#8b5cf6")
-  brandColorAccent        String   @default("#10b981")
-  brandColorDestructive   String   @default("#ef4444")
-  brandColorMuted         String   @default("#f3f4f6")
-  brandColorBorder        String   @default("#e5e7eb")
-  brandColorPrimaryDark   String?  @default("#3b82f6")
-  brandColorSecondaryDark String?  @default("#8b5cf6")
-  brandColorAccentDark    String?  @default("#10b981")
-  brandColorDestructiveDark String? @default("#ef4444")
-  brandColorMutedDark     String?  @default("#1f2937")
-  brandColorBorderDark    String?  @default("#374151")
-  updatedAt               DateTime @updatedAt
+  id                        String   @id @default(cuid())
+  brandColorPrimary         String   @default("#3b82f6")
+  brandColorSecondary       String   @default("#8b5cf6")
+  updatedAt                 DateTime @updatedAt
+  brandColorAccent          String   @default("#10b981")
+  brandColorBorder          String   @default("#e5e7eb")
+  brandColorDestructive     String   @default("#ef4444")
+  brandColorMuted           String   @default("#f3f4f6")
+  brandColorAccentDark      String?  @default("#10b981")
+  brandColorBorderDark      String?  @default("#374151")
+  brandColorDestructiveDark String?  @default("#ef4444")
+  brandColorMutedDark       String?  @default("#1f2937")
+  brandColorPrimaryDark     String?  @default("#3b82f6")
+  brandColorSecondaryDark   String?  @default("#8b5cf6")
 
   @@map("siteSettings")
 }
 
-// Comments Model
 model Comment {
-  id        String   @id @default(cuid())
-  postId    String
-  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId  String?  // Nullable for anonymous comments
-  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  authorName String
+  id          String    @id @default(cuid())
+  postId      String
+  authorId    String?
+  authorName  String
   authorEmail String?
-  content   String   @db.Text
-  status    String   @default("pending") // pending, approved, rejected
-  parentId  String?  // For nested replies
-  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies   Comment[] @relation("CommentReplies")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  content     String
+  status      String    @default("pending")
+  parentId    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  author      User?     @relation(fields: [authorId], references: [id])
+  parent      Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies     Comment[] @relation("CommentReplies")
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@index([postId])
   @@index([authorId])
@@ -290,17 +307,16 @@ model Comment {
   @@map("comment")
 }
 
-// Integrations Model for third-party API keys and services
 model Integration {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider    String   // ga4, plausible, posthog, etc.
-  apiKey      String?  @db.Text // Encrypted API key or credentials
-  enabled     Boolean  @default(false)
-  config      Json?    // Additional configuration as JSON
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  provider  String
+  apiKey    String?
+  enabled   Boolean  @default(false)
+  config    Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, provider])
   @@index([userId])
@@ -308,27 +324,392 @@ model Integration {
   @@map("integration")
 }
 
-// Menu Items Model for dynamic navigation management
 model MenuItem {
   id              String     @id @default(cuid())
   label           String
   href            String?
-  type            String      @default("link") // "link" | "page" | "category" | "custom"
-  target          String?     @default("_self") // "_self" | "_blank"
+  type            String     @default("link")
+  target          String?    @default("_self")
   icon            String?
-  order           Int         @default(0)
+  order           Int        @default(0)
   parentId        String?
-  parent          MenuItem?   @relation("MenuItemHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
-  children        MenuItem[]  @relation("MenuItemHierarchy")
-  megaMenu        Boolean     @default(false)
+  megaMenu        Boolean    @default(false)
   megaMenuColumns Int?
-  megaMenuContent Json?       // Custom content for mega menus (images, descriptions, etc.)
-  visible         Boolean     @default(true)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @default(now()) @updatedAt
+  megaMenuContent Json?
+  visible         Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @default(now()) @updatedAt
+  parent          MenuItem?  @relation("MenuItemHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children        MenuItem[] @relation("MenuItemHierarchy")
 
   @@index([parentId])
   @@index([order])
   @@index([visible])
   @@map("menuItem")
+}
+
+model Pod {
+  id                    String              @id @default(cuid())
+  name                  String
+  maxMembers            Int                 @default(6)
+  streamChannelId       String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  activeFocusSessionId  String?             @unique
+  focusMusicUrl         String?
+  todayRitualFocusTrack String?
+  todayRitualPrompt     String?
+  todayRitualIntention  String?
+  todayRitualUpdatedAt  DateTime?
+  ritualCompletionCount Int                 @default(0)
+  favoriteRitualPattern String?
+  averageAttendance     Float?
+  productivityScore     Float?
+  currentStreak         Int                 @default(0)
+  longestStreak         Int                 @default(0)
+  lastRitualDate        DateTime?
+  checkins              Checkin[]
+  focusSessions         FocusSession[]
+  activeFocusSession    FocusSession?       @relation("PodActiveSession", fields: [activeFocusSessionId], references: [id])
+  members               PodMember[]
+  focusFlows            FocusFlow[]
+  activeFlowInstanceId  String?             @unique
+  activeFlowInstance    FocusFlowInstance?  @relation("PodActiveFlow", fields: [activeFlowInstanceId], references: [id], onDelete: SetNull)
+  flowInstances         FocusFlowInstance[] @relation("PodFlowInstances")
+  sessionHistory        SessionHistory[]
+  scheduledSessions     ScheduledSession[]
+  chatMessages          ChatMessage[]
+
+  @@index([streamChannelId])
+  @@index([activeFocusSessionId])
+  @@index([activeFlowInstanceId])
+  @@map("pod")
+}
+
+model PodMember {
+  id       String   @id @default(cuid())
+  userId   String
+  podId    String
+  role     String   @default("member")
+  joinedAt DateTime @default(now())
+  pod      Pod      @relation(fields: [podId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, podId])
+  @@index([userId])
+  @@index([podId])
+  @@map("podMember")
+}
+
+model Checkin {
+  id             String             @id @default(cuid())
+  userId         String
+  podId          String
+  focusSessionId String?
+  flowInstanceId String?
+  message        String
+  createdAt      DateTime           @default(now())
+  pod            Pod                @relation(fields: [podId], references: [id], onDelete: Cascade)
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  focusSession   FocusSession?      @relation(fields: [focusSessionId], references: [id], onDelete: Cascade)
+  flowInstance   FocusFlowInstance? @relation(fields: [flowInstanceId], references: [id], onDelete: Cascade)
+  reactions      CheckinReaction[]
+
+  @@index([userId, createdAt])
+  @@index([podId, createdAt])
+  @@index([focusSessionId, createdAt])
+  @@index([flowInstanceId, createdAt])
+  @@index([userId, createdAt(sort: Desc)], map: "checkin_userId_createdAt_desc_idx")
+  @@map("checkin")
+}
+
+model CheckinReaction {
+  id        String   @id @default(cuid())
+  checkinId String
+  userId    String
+  emoji     String   // Store emoji character (👍, ❤️, 🔥, etc.)
+  createdAt DateTime @default(now())
+  checkin   Checkin  @relation(fields: [checkinId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([checkinId, userId, emoji]) // One reaction per user per emoji per check-in
+  @@index([checkinId])
+  @@index([userId])
+  @@map("checkinReaction")
+}
+
+model FocusSession {
+  id                           String                    @id @default(cuid())
+  userId                       String
+  podId                        String?
+  duration                     Int
+  startedAt                    DateTime                  @default(now())
+  endedAt                      DateTime?
+  completed                    Boolean                   @default(false)
+  isShared                     Boolean                   @default(false)
+  outcome                      String?
+  sessionStartedAt             DateTime                  @default(now())
+  // Session-specific settings (override POD defaults)
+  focusMusicUrl                String?
+  ritualFocusTrack             String?
+  ritualPrompt                 String?
+  ritualIntention              String?
+  // Enhanced tracking
+  totalParticipants            Int?
+  averageParticipationDuration Float?
+  // Social sharing
+  sharedAt                     DateTime?
+  sharePlatform                String?
+  pod                          Pod?                      @relation(fields: [podId], references: [id])
+  user                         User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  participants                 FocusSessionParticipant[]
+  activePod                    Pod?                      @relation("PodActiveSession")
+  checkins                     Checkin[]
+  chatMessages                 ChatMessage[]
+
+  @@index([userId, startedAt])
+  @@index([podId])
+  @@index([isShared, completed])
+  @@index([sessionStartedAt])
+  @@map("focusSession")
+}
+
+model FocusSessionParticipant {
+  id              String       @id @default(cuid())
+  sessionId       String
+  userId          String
+  joinedAt        DateTime     @default(now())
+  leftAt          DateTime?
+  outcome         String?
+  // Enhanced tracking
+  isActive        Boolean      @default(false)
+  phasesCompleted Int          @default(0)
+  lastActivityAt  DateTime?
+  session         FocusSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([joinedAt])
+  @@map("focusSessionParticipant")
+}
+
+model WeeklySummary {
+  id            String   @id @default(cuid())
+  userId        String
+  weekStartDate DateTime
+  summary       String
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStartDate])
+  @@index([userId, weekStartDate(sort: Desc)])
+  @@map("weeklySummary")
+}
+
+model FocusFlowTemplate {
+  id          String           @id @default(cuid())
+  name        String           @unique
+  description String?
+  icon        String?
+  isSystem    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  phases      FocusFlowPhase[]
+  flows       FocusFlow[]
+
+  @@index([isSystem])
+  @@map("focusFlowTemplate")
+}
+
+model FocusFlow {
+  id                String              @id @default(cuid())
+  podId             String
+  templateId        String?
+  name              String
+  description       String?
+  createdById       String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  pod               Pod                 @relation(fields: [podId], references: [id], onDelete: Cascade)
+  creator           User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  template          FocusFlowTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  phases            FocusFlowPhase[]
+  instances         FocusFlowInstance[]
+  scheduledSessions ScheduledSession[]
+
+  @@index([podId])
+  @@index([createdById])
+  @@index([templateId])
+  @@map("focusFlow")
+}
+
+model FocusFlowPhase {
+  id          String                   @id @default(cuid())
+  flowId      String?
+  templateId  String?
+  type        String // "ice-breaker" | "check-in" | "work" | "break" | "share" | "custom"
+  name        String
+  description String?
+  prompt      String?
+  duration    Int // Duration in minutes
+  order       Int // Order within the flow
+  musicUrl    String?
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+  flow        FocusFlow?               @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  template    FocusFlowTemplate?       @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  progress    FocusFlowPhaseProgress[]
+
+  @@index([flowId])
+  @@index([templateId])
+  @@index([flowId, order])
+  @@map("focusFlowPhase")
+}
+
+model FocusFlowInstance {
+  id                String                   @id @default(cuid())
+  flowId            String
+  podId             String?
+  userId            String
+  startedAt         DateTime                 @default(now())
+  endedAt           DateTime?
+  completed         Boolean                  @default(false)
+  currentPhaseIndex Int                      @default(0)
+  flow              FocusFlow                @relation(fields: [flowId], references: [id], onDelete: Cascade)
+  pod               Pod?                     @relation("PodFlowInstances", fields: [podId], references: [id], onDelete: Cascade)
+  activePod         Pod?                     @relation("PodActiveFlow")
+  creator           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phaseProgress     FocusFlowPhaseProgress[]
+  participants      FocusFlowParticipant[]
+  checkins          Checkin[]
+
+  @@index([flowId])
+  @@index([podId])
+  @@index([userId])
+  @@index([startedAt])
+  @@index([completed])
+  @@map("focusFlowInstance")
+}
+
+model FocusFlowParticipant {
+  id         String            @id @default(cuid())
+  instanceId String
+  userId     String
+  joinedAt   DateTime          @default(now())
+  leftAt     DateTime?
+  outcome    String?
+  instance   FocusFlowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([instanceId, userId])
+  @@index([instanceId])
+  @@index([userId])
+  @@index([joinedAt])
+  @@map("focusFlowParticipant")
+}
+
+model FocusFlowPhaseProgress {
+  id         String            @id @default(cuid())
+  instanceId String
+  phaseId    String
+  userId     String?
+  startedAt  DateTime          @default(now())
+  endedAt    DateTime?
+  completed  Boolean           @default(false)
+  response   String? // User's response to prompts (ice breaker, check-in, etc.)
+  outcome    String? // Final outcome for work phases
+  instance   FocusFlowInstance @relation(fields: [instanceId], references: [id], onDelete: Cascade)
+  phase      FocusFlowPhase    @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([instanceId])
+  @@index([phaseId])
+  @@index([userId])
+  @@index([startedAt])
+  @@map("focusFlowPhaseProgress")
+}
+
+model Badge {
+  id       String   @id @default(cuid())
+  userId   String
+  type     String // "first_checkin" | "first_session" | "streak_7" | etc.
+  earnedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@map("badge")
+}
+
+model UserActivity {
+  id            String   @id @default(cuid())
+  userId        String
+  activityDate  DateTime // Date only (normalized to user timezone)
+  hasCheckin    Boolean  @default(false)
+  hasSession    Boolean  @default(false) // Completed or joined for 50%+
+  activityScore Int      @default(0) // Weighted: checkin=1, session=2
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, activityDate])
+  @@index([userId, activityDate(sort: Desc)])
+  @@map("userActivity")
+}
+
+model SessionHistory {
+  id                String   @id @default(cuid())
+  podId             String?
+  sessionDate       DateTime
+  sessionCount      Int      @default(0)
+  totalParticipants Int      @default(0)
+  averageDuration   Float    @default(0)
+  period            String // "day" | "week" | "month"
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  pod               Pod?     @relation(fields: [podId], references: [id], onDelete: Cascade)
+
+  @@index([podId, sessionDate])
+  @@index([period, sessionDate])
+  @@map("sessionHistory")
+}
+
+model ScheduledSession {
+  id                String     @id @default(cuid())
+  podId             String
+  flowId            String? // Optional - can be regular session or flow-based
+  scheduledStartAt  DateTime
+  duration          Int // Duration in minutes
+  recurrencePattern Json? // For recurring schedules: { type: "daily" | "weekly" | "monthly", daysOfWeek?: number[], interval?: number }
+  createdById       String
+  isActive          Boolean    @default(true) // Can disable without deleting
+  lastTriggeredAt   DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  pod               Pod        @relation(fields: [podId], references: [id], onDelete: Cascade)
+  flow              FocusFlow? @relation(fields: [flowId], references: [id], onDelete: SetNull)
+  creator           User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([podId, scheduledStartAt])
+  @@index([podId, isActive])
+  @@index([scheduledStartAt, isActive])
+  @@map("scheduledSession")
+}
+
+model ChatMessage {
+  id             String        @id @default(cuid())
+  userId         String
+  podId          String
+  focusSessionId String?
+  message        String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  pod            Pod           @relation(fields: [podId], references: [id], onDelete: Cascade)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  focusSession   FocusSession? @relation(fields: [focusSessionId], references: [id], onDelete: Cascade)
+
+  @@index([podId, createdAt])
+  @@index([focusSessionId, createdAt])
+  @@index([userId, createdAt])
+  @@map("chatMessage")
 }

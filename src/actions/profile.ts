@@ -43,6 +43,7 @@ export async function updateProfile(
       where: { id: session.user.id },
       data: {
         name: validatedData.name,
+        timezone: validatedData.timezone,
         birthDate,
         phoneNumber: validatedData.phoneNumber || null,
         province: validatedData.province || null,

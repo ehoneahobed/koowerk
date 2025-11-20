@@ -1,8 +1,9 @@
-import { Zap } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { NavWrapper } from "@/components/navigation/nav-wrapper";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/lib/config";
 
 export function BlogHeader() {
   return (
@@ -12,8 +13,8 @@ export function BlogHeader() {
           className="flex items-center gap-2 font-bold text-xl transition-opacity hover:opacity-80"
           href="/"
         >
-          <Zap className="h-6 w-6 text-primary" />
-          <span>SaaS Starter</span>
+          <Sparkles className="h-6 w-6 text-primary" />
+          <span>{siteConfig.name}</span>
         </Link>
         <div className="flex items-center gap-4">
           <NavWrapper />

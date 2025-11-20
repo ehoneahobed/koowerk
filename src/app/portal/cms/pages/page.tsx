@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPages } from "@/actions/cms/pages";
 import { getSession } from "@/actions/get-session";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isAdmin } from "@/lib/rbac";
 import { parseNumber, redirectAfterLogin } from "@/lib/utils";
 import { PagesTableActions } from "./_components/pages-table-actions";
 
@@ -20,6 +21,10 @@ export default async function PagesPage(props: PageProps<"/portal/cms/pages">) {
 
   if (!session?.user) {
     redirect(redirectAfterLogin({ callbackUrl: "/portal/cms/pages" }));
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const { page: pageNumber, status, search } = await props.searchParams;

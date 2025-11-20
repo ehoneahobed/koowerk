@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getPage } from "@/actions/cms/pages";
 import { getSession } from "@/actions/get-session";
 import { PageForm } from "@/components/cms/page-form";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export async function generateMetadata(
@@ -36,6 +37,10 @@ export default async function EditPagePage(
         callbackUrl: `/portal/cms/pages/${pageId}/edit` as Route,
       })
     );
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const page = await getPage(pageId);

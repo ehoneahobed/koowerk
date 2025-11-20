@@ -17,6 +17,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { User } from "@/generated/prisma";
 import {
   type ChangePasswordFormValues,
@@ -42,6 +49,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
     resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
       name: user.name || "",
+      timezone: user.timezone || "UTC",
       birthDate: user.birthDate
         ? new Date(user.birthDate).toISOString().split("T")[0]
         : "",
@@ -129,6 +137,66 @@ export function ProfileForm({ user }: ProfileFormProps) {
                     <FormControl>
                       <Input {...field} placeholder="Enter your full name" />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Timezone */}
+              <FormField
+                control={profileForm.control}
+                name="timezone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-medium text-sm">
+                      Timezone *
+                    </FormLabel>
+                    <Select
+                      defaultValue={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your timezone" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="UTC">
+                          UTC (Coordinated Universal Time)
+                        </SelectItem>
+                        <SelectItem value="America/New_York">
+                          Eastern Time (ET)
+                        </SelectItem>
+                        <SelectItem value="America/Chicago">
+                          Central Time (CT)
+                        </SelectItem>
+                        <SelectItem value="America/Denver">
+                          Mountain Time (MT)
+                        </SelectItem>
+                        <SelectItem value="America/Los_Angeles">
+                          Pacific Time (PT)
+                        </SelectItem>
+                        <SelectItem value="Europe/London">
+                          London (GMT)
+                        </SelectItem>
+                        <SelectItem value="Europe/Paris">
+                          Paris (CET)
+                        </SelectItem>
+                        <SelectItem value="Europe/Berlin">
+                          Berlin (CET)
+                        </SelectItem>
+                        <SelectItem value="Asia/Tokyo">Tokyo (JST)</SelectItem>
+                        <SelectItem value="Asia/Shanghai">
+                          Shanghai (CST)
+                        </SelectItem>
+                        <SelectItem value="Asia/Kolkata">
+                          Mumbai (IST)
+                        </SelectItem>
+                        <SelectItem value="Australia/Sydney">
+                          Sydney (AEST)
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

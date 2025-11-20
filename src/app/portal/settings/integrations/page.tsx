@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/actions/get-session";
 import { getIntegrations } from "@/actions/integrations";
 import { IntegrationItem } from "@/components/integrations/integration-item";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -18,6 +19,10 @@ export default async function IntegrationsPage() {
     redirect(
       redirectAfterLogin({ callbackUrl: "/portal/settings/integrations" })
     );
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const integrations = await getIntegrations(session.user.id);

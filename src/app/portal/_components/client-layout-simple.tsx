@@ -19,6 +19,7 @@ import type { getSession } from "@/actions/get-session";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/lib/auth-client";
+import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 type Session = Awaited<ReturnType<typeof getSession>>;
@@ -74,7 +75,7 @@ export function PortalClientLayout({
             href="/portal"
           >
             <Home className="h-6 w-6" />
-            {!isCollapsed && <span>SaaS Starter</span>}
+            {!isCollapsed && <span>{siteConfig.name}</span>}
           </Link>
         </div>
 

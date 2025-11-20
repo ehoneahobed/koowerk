@@ -1,7 +1,7 @@
 import { FileText, Folder, Image, Plus, Tag } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCategories } from "@/actions/cms/categories";
 import { getMediaList } from "@/actions/cms/media";
 import { getPages } from "@/actions/cms/pages";
@@ -10,6 +10,7 @@ import { getTags } from "@/actions/cms/tags";
 import { getSession } from "@/actions/get-session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isAdmin } from "@/lib/rbac";
 import { redirectAfterLogin } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -30,6 +31,10 @@ export default async function CMSDashboard() {
 
   if (!session?.user) {
     redirect(redirectAfterLogin({ callbackUrl: "/portal/cms" }));
+  }
+
+  if (!isAdmin(session.user)) {
+    notFound();
   }
 
   const [postsData, pagesData, mediaData, categories, tags] = await Promise.all(

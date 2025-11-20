@@ -19,7 +19,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signOut } from "@/lib/auth-client";
-import { type MenuItem, menuItems } from "@/lib/menu-data";
+import {
+  filterMenuItemsByRole,
+  type MenuItem,
+  menuItems,
+} from "@/lib/menu-data";
 import { cn } from "@/lib/utils";
 
 type Session = Awaited<ReturnType<typeof getSession>>;
@@ -282,9 +286,11 @@ function MenuItemWithSubmenu({
 export function PortalClientLayout({
   children,
   session,
+  isAdmin: userIsAdmin = false,
 }: {
   children: React.ReactNode;
   session: Session;
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -329,18 +335,27 @@ export function PortalClientLayout({
       .join("");
   };
 
-  // Group menu items by category (memoized to prevent unnecessary re-renders)
+  // Filter menu items by user role and group by category (memoized to prevent unnecessary re-renders)
+  const filteredMenuItems = useMemo(
+    () => filterMenuItemsByRole(menuItems, session?.user),
+    [session?.user]
+  );
+
   const generalItems = useMemo(
-    () => menuItems.filter((item) => item.category === "general"),
-    []
+    () => filteredMenuItems.filter((item) => item.category === "general"),
+    [filteredMenuItems]
+  );
+  const koowerkItems = useMemo(
+    () => filteredMenuItems.filter((item) => item.category === "koowerk"),
+    [filteredMenuItems]
   );
   const cmsItems = useMemo(
-    () => menuItems.filter((item) => item.category === "cms"),
-    []
+    () => filteredMenuItems.filter((item) => item.category === "cms"),
+    [filteredMenuItems]
   );
   const otherItems = useMemo(
-    () => menuItems.filter((item) => item.category === "other"),
-    []
+    () => filteredMenuItems.filter((item) => item.category === "other"),
+    [filteredMenuItems]
   );
 
   // Helper to check if a single item should be expanded
@@ -387,6 +402,7 @@ export function PortalClientLayout({
 
     const initialExpanded = {
       ...checkAndExpand(generalItems),
+      ...checkAndExpand(koowerkItems),
       ...checkAndExpand(cmsItems),
       ...checkAndExpand(otherItems),
     };
@@ -406,7 +422,14 @@ export function PortalClientLayout({
       // Merge with existing state to preserve manually toggled menus
       return { ...prev, ...initialExpanded };
     });
-  }, [generalItems, cmsItems, otherItems, shouldExpandItem, checkNestedItems]);
+  }, [
+    generalItems,
+    koowerkItems,
+    cmsItems,
+    otherItems,
+    shouldExpandItem,
+    checkNestedItems,
+  ]);
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -429,7 +452,7 @@ export function PortalClientLayout({
                 className="font-bold text-lg"
                 style={{ color: "var(--theme-primary)" }}
               >
-                Xpresaas
+                KooWerk
               </span>
             )}
           </div>
@@ -475,27 +498,53 @@ export function PortalClientLayout({
             </ul>
           </div>
 
+          {/* Koowerk Section */}
+          {koowerkItems.length > 0 && (
+            <div>
+              {!isSidebarCollapsed && (
+                <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
+                  Koowerk
+                </h3>
+              )}
+              <ul className="space-y-1">
+                {koowerkItems.map((item) => (
+                  <MenuItemWithSubmenu
+                    expandedMenus={expandedMenus}
+                    isAnyChildActive={isAnyChildActive}
+                    isSidebarCollapsed={isSidebarCollapsed}
+                    item={item}
+                    key={item.label}
+                    pathname={pathname}
+                    toggleMenu={toggleMenu}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* CMS Section */}
-          <div>
-            {!isSidebarCollapsed && (
-              <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
-                CMS
-              </h3>
-            )}
-            <ul className="space-y-1">
-              {cmsItems.map((item) => (
-                <MenuItemWithSubmenu
-                  expandedMenus={expandedMenus}
-                  isAnyChildActive={isAnyChildActive}
-                  isSidebarCollapsed={isSidebarCollapsed}
-                  item={item}
-                  key={item.label}
-                  pathname={pathname}
-                  toggleMenu={toggleMenu}
-                />
-              ))}
-            </ul>
-          </div>
+          {cmsItems.length > 0 && (
+            <div>
+              {!isSidebarCollapsed && (
+                <h3 className="mb-2 px-3 font-semibold text-sidebar-foreground/60 text-xs uppercase tracking-wider">
+                  CMS
+                </h3>
+              )}
+              <ul className="space-y-1">
+                {cmsItems.map((item) => (
+                  <MenuItemWithSubmenu
+                    expandedMenus={expandedMenus}
+                    isAnyChildActive={isAnyChildActive}
+                    isSidebarCollapsed={isSidebarCollapsed}
+                    item={item}
+                    key={item.label}
+                    pathname={pathname}
+                    toggleMenu={toggleMenu}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Other Section */}
           <div>
@@ -574,8 +623,8 @@ export function PortalClientLayout({
 
           {/* Right Side */}
           <div className="ml-auto flex items-center gap-4">
-            {/* Theme Toggle */}
-            <ThemeToggle />
+            {/* Theme Toggle - Admin Only */}
+            {userIsAdmin && <ThemeToggle />}
 
             {/* Notification Bell */}
             <Button className="relative" size="icon" variant="ghost">
